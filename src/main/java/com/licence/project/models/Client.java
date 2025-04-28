@@ -1,0 +1,53 @@
+package com.licence.project.models;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+
+import java.time.Instant;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+@EntityListeners(AuditingEntityListener.class)
+@Entity
+@Table(name = "client")
+public class Client {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Column(name = "clientId")
+    private Long id;
+    @Column(name = "nom_client")
+    private String nom;
+    @Column(name = "prenom_client")
+    private String prenom;
+    @Email
+    @Column(name = "email", unique = true)
+    private String email;
+    @Column(name = "adresse", nullable = false)
+    private String adresse;
+    @Column(name = "Téléphone", nullable = false)
+    private String NumTel;
+    @Column(name = "ville", nullable = false)
+    private String ville;
+    @Column(name = "contact", nullable = false)
+    private String contact;
+    @CreatedDate
+    @Column(name = "creation_date", nullable = false, updatable = false)
+    private Instant dateCreation;
+    @LastModifiedDate
+    @Column(name = "last_modification_date")
+    private Instant dateDerniereMod;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "utilisateur_id", referencedColumnName = "utilisateurId")
+    private Utilisateur utilisateur;
+
+}

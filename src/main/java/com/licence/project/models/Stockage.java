@@ -1,0 +1,38 @@
+package com.licence.project.models;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+
+@Data
+@AllArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
+@NoArgsConstructor
+@Entity
+@Table(name = "stockage")
+public class Stockage {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Column(name = "stockageId")
+    private Long id;
+    @Column(name = "quantite", nullable = false)
+    private int quantite;
+    @LastModifiedDate
+    @Column(name = "last_stockage_date")
+    private LocalDateTime lastStockageDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reception_id")
+    private Reception reception;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "produits_id", referencedColumnName = "produitsId")
+    private Produits produits;
+}

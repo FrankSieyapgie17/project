@@ -1,0 +1,103 @@
+package com.licence.project.service.impl;
+
+import com.licence.project.Exception.EntityNotFoundException;
+import com.licence.project.Exception.ErrorCodes;
+import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.dto.FournisseurDto;
+import com.licence.project.mapper.FournisseurMapper;
+import com.licence.project.models.Fournisseur;
+import com.licence.project.repository.FournisseurRepository;
+import com.licence.project.service.FournisseurService;
+import com.licence.project.validator.FournisseurValidator;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RequiredArgsConstructor
+@Slf4j
+@Service
+public class FournisseurServiceImpl implements FournisseurService {
+
+    private final FournisseurRepository fournisseurRepository;
+    private final FournisseurMapper fournisseurMapper;
+    private final FournisseurValidator fournisseurValidator;
+
+    @Override
+    public List<FournisseurDto> fournisseurList() {
+        return fournisseurRepository.findAll()
+                .stream().map(fournisseurMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public FournisseurDto findByEmail(String email) {
+        if(!StringUtils.hasLength(email)){
+            log.error("Email introuvble");
+            return null;
+        }
+        Optional<Fournisseur> opFournisseur = fournisseurRepository.findFournisseurByEmail(email);
+        FournisseurDto opFournisseurDto = fournisseurMapper.toDto(opFournisseur.get());
+        return Optional.of(opFournisseurDto).
+                orElseThrow(()-> new EntityNotFoundException("le fournisseur dont l'email est  " + email + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+    }
+
+    @Override
+    public FournisseurDto findByNom(String nom) {
+        if(!StringUtils.hasLength(nom)){
+            log.error("Fournisseur introuvble");
+            return null;
+        }
+        Optional<Fournisseur> opFournisseur = fournisseurRepository.findFournisseurByNomFour(nom);
+        FournisseurDto opFournisseurDto = fournisseurMapper.toDto(opFournisseur.get());
+        return Optional.of(opFournisseurDto).
+                orElseThrow(()->
+                        new EntityNotFoundException("le client dont le nom est " + nom + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+    }
+
+    @Override
+    public String creerFournisseur(FournisseurDto fournisseurDto) {
+        List<String> errors = fournisseurValidator.validation(fournisseurDto);
+        if(!errors.isEmpty()){
+            log.error("Invalid Client {}", fournisseurDto);
+            throw new InvalidEntity("Les informations de ce fournisseur ne sont pas valides", ErrorCodes.INVALID_FOURNISSEUR, errors);
+        }
+
+        fournisseurMapper.toDto(fournisseurRepository.save(fournisseurMapper.toEntity(fournisseurDto)));
+        return "Utilisateur créé avec succès";
+    }
+
+    @Override
+    public String updateFournisseur( FournisseurDto fournisseurDto) {
+        if(fournisseurDto.getId()!=null){
+            fournisseurMapper.toDto(fournisseurRepository.save(fournisseurMapper.toEntity(fournisseurDto)));
+        }
+        return "mise à jour effectuée";
+    }
+
+    @Override
+    public void delete(Long id) {
+        if(id == null){
+            log.error("l'Id " + id + "est introuvable");
+            return;
+        }
+        fournisseurRepository.deleteById(id);
+    }
+
+    @Override
+    public FournisseurDto obtenirId(Long id) {
+        if(id == null){
+            log.error("Fournisseur Introuvable");
+            return null;
+        }
+        Optional<Fournisseur> optional = fournisseurRepository.findById(id);
+        FournisseurDto clientDto = fournisseurMapper.toDto(optional.get());
+        return Optional.of(clientDto).orElseThrow(()->
+                new EntityNotFoundException("Le fournisseur dont l'id est " + id + "est introuvable dans la base de données",ErrorCodes.FOURNISSEUR_NOT_FOUND));
+    }
+
+}
