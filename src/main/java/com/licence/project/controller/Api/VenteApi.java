@@ -5,6 +5,7 @@ import com.licence.project.models.StatutVente;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RequestMapping(path = "vente")
@@ -13,7 +14,7 @@ public interface VenteApi {
     @GetMapping(path = "liste")
     List<VenteDto> venteList();
     @GetMapping(path = "getDate")
-    VenteDto findByDate(Instant date);
+    VenteDto findByDate(LocalDateTime date);
     @GetMapping(path = "getStatut")
     VenteDto findByStatut(StatutVente statutVente);
     @PostMapping(path = "create/vente")

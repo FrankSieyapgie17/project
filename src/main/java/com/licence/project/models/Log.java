@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedDate;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "Loggeur")
@@ -20,7 +21,7 @@ public class Log {
     private Long id;
     @CreatedDate
     @Column(name = "date_log", nullable = false)
-    private Instant dateLog;
+    private LocalDateTime dateLog;
     @Column(name = "message")
     private String message;
     @Column(name = "action")

@@ -1,6 +1,6 @@
 package com.licence.project.service;
 
-import com.licence.project.dto.ProduitsDto;
+import com.licence.project.dto.*;
 import com.licence.project.models.Produits;
 import org.springframework.stereotype.Service;
 
@@ -15,4 +15,7 @@ public interface ProduitService {
     public String modifierProduit(ProduitsDto produitsDto);
     public ProduitsDto Creer(ProduitsDto produitsDto);
     public ProduitsDto abtenirId(Long id);
+    List<VenteDto> historiqueVente(Long idProd);
+    List<CmdClientDto> historiqueCmdClient(Long idProd);
+    List<ProduitsDto> findProduitByCategorie(Long idCat);
 }

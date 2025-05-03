@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -23,7 +24,7 @@ public class VenteController implements VenteApi {
     }
 
     @Override
-    public VenteDto findByDate(Instant date) {
+    public VenteDto findByDate(LocalDateTime date) {
         return venteService.findByDate(date);
     }
 

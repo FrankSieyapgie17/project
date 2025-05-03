@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
-@EntityListeners(AuditingEntityListener.class)
+@EntityListeners(AuditingEntityListener.class )
 @NoArgsConstructor
 @Entity
 @Table(name = "stockage")

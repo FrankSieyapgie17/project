@@ -9,7 +9,9 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @AllArgsConstructor
@@ -27,12 +29,12 @@ public class CmdClient {
     private Long id;
     @Column(name = "date_commande", nullable = false)
     @CreatedDate
-    private Instant date_cmd;
+    private LocalDateTime date_cmd;
     @Column(name = "date_livraison", nullable = false)
     @LastModifiedDate
-    private Instant date_livraison;
+    private LocalDateTime date_livraison;
     @Column(name = "Qt_commande")
-    private Integer quantite;
+    private BigDecimal quantite;
     @Column(name = "Status")
     private StatusCmd statusCmd;
 

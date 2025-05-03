@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Data
@@ -18,8 +19,8 @@ public class ClientDto {
     private String NumTel;
     private String ville;
     private String contact;
-    private Instant dateCreation;
-    private Instant dateDerniereMod;
+    private LocalDateTime dateCreation;
+    private LocalDateTime dateDerniereMod;
 
     private UtilisateurDto utilisateurDto;
 }

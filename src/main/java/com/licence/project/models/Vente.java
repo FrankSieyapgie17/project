@@ -35,8 +35,8 @@ public class Vente {
     @Column(name = "statut")
     private StatutVente statut;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "produits_id",referencedColumnName = "produitsId")
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "produit_id",referencedColumnName = "produitsId")
     private Produits Produits;
 
 

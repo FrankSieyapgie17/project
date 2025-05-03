@@ -1,8 +1,9 @@
 package com.licence.project.controller;
 
 import com.licence.project.controller.Api.ProduitsApi;
+import com.licence.project.dto.CmdClientDto;
 import com.licence.project.dto.ProduitsDto;
-import com.licence.project.models.Produits;
+import com.licence.project.dto.VenteDto;
 import com.licence.project.service.ProduitService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,7 +41,21 @@ public class ProduitsController implements ProduitsApi {
     @Override
     public void delete(Long id){
         this.produitsService.supprimerProduct(id);
+    }
 
+    @Override
+    public List<VenteDto> historiqueVente(Long idProd) {
+        return produitsService.historiqueVente(idProd);
+    }
+
+    @Override
+    public List<CmdClientDto> historiqueCmdClient(Long idProd) {
+        return produitsService.historiqueCmdClient(idProd);
+    }
+
+    @Override
+    public List<ProduitsDto> findProduitByCategorie(Long idCat) {
+        return produitsService.findProduitByCategorie(idCat);
     }
 
 

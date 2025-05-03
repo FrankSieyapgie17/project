@@ -1,7 +1,7 @@
 package com.licence.project.models;
 
 public enum StatusCmd {
-    LIVRE,
+    LIVREE,
     EN_COURS,
-    ANNULER
+    ANNULEE
 }

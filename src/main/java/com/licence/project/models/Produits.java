@@ -12,6 +12,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -49,6 +50,9 @@ public class Produits {
     private String photo;
     @Column(name = "QtProd")
     private Integer quantite;
+
+    @OneToMany(mappedBy = "produits")
+    private Set<Categorie> categorie;
 
 
 

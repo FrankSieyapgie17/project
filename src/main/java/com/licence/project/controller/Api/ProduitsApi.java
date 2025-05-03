@@ -1,6 +1,9 @@
 package com.licence.project.controller.Api;
 
+import com.licence.project.dto.CmdClientDto;
+import com.licence.project.dto.FournisseurDto;
 import com.licence.project.dto.ProduitsDto;
+import com.licence.project.dto.VenteDto;
 import com.licence.project.models.Produits;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,5 +29,14 @@ public interface ProduitsApi {
 
     @DeleteMapping(path = "delete/{id}")
     public void delete(@PathVariable Long id);
+
+    @GetMapping(path = "listeVente/{idProd}")
+    List<VenteDto> historiqueVente(@PathVariable Long idProd);
+
+    @GetMapping(path = "listeCmdClient/{idProd}")
+    List<CmdClientDto> historiqueCmdClient(@PathVariable Long idProd);
+
+    @GetMapping(path = "listeProduitsByCat/{idCat}")
+    List<ProduitsDto> findProduitByCategorie(@PathVariable Long idCat);
 
 }

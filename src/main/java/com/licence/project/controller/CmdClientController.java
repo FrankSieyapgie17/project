@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -34,13 +35,33 @@ public class CmdClientController implements CmdClientApi {
     }
 
     @Override
+    public String deleteProd(Long idCmd, Long idProd) {
+        return cmdClientService.deleteProd(idCmd, idProd);
+    }
+
+    @Override
     public CmdClientDto creer(CmdClientDto cmdClientDto) {
         return this.cmdClientService.creer(cmdClientDto);
     }
 
     @Override
-    public String modidifierCmd(CmdClientDto cmdClientDto) {
-        return cmdClientService.modidifierCmd(cmdClientDto);
+    public String modidifierStatusCmd(Long idCmd, StatusCmd statusCmd) {
+        return cmdClientService.modidifierStatusCmd(idCmd ,statusCmd);
+    }
+
+    @Override
+    public CmdClientDto modifierQuantiteCmd(Long idCmd, BigDecimal quantite) {
+        return cmdClientService.modifierQuantiteCmd(idCmd, quantite);
+    }
+
+    @Override
+    public CmdClientDto modifierClient(Long idCmd, Long idClient) {
+        return cmdClientService.modifierClient(idCmd, idClient);
+    }
+
+    @Override
+    public CmdClientDto modifierProduit(Long idCmd, Long idProd) {
+        return cmdClientService.modifierProduit(idCmd, idProd);
     }
 
     @Override

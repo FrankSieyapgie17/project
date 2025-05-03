@@ -18,10 +18,6 @@ public class StockageController implements StockageApi {
         return stockageService.stockageList();
     }
 
-    @Override
-    public void deleteStockage(Long id) {
-        stockageService.deleteStockage(id);
-    }
 
     @Override
     public StockageDto getByQuantite(Integer quantite) {
@@ -30,12 +26,12 @@ public class StockageController implements StockageApi {
 
     @Override
     public String creer(StockageDto stockageDto) {
-        return stockageService.creer(stockageDto);
+        return null;
     }
 
     @Override
     public String modidifierStk(StockageDto stockageDto) {
-        return stockageService.modidifierStk(stockageDto);
+        return null;
     }
 
     @Override

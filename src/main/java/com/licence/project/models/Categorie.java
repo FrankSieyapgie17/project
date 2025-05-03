@@ -10,6 +10,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -31,7 +32,7 @@ public class Categorie {
     private String description;
     @CreatedDate
     @Column(name = "date_creation", nullable = false, updatable = false)
-    private Instant dateCreation;
+    private LocalDateTime dateCreation;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "produits_id", referencedColumnName = "produitsId")

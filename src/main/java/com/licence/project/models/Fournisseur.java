@@ -10,6 +10,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @AllArgsConstructor
@@ -47,10 +48,10 @@ public class Fournisseur {
     private String contact;
     @CreatedDate
     @Column(name = "creation_date", nullable = false, updatable = false)
-    private Instant dateCreation;
+    private LocalDateTime dateCreation;
     @LastModifiedDate
     @Column(name = "last_modification")
-    private Instant dateDerniereMod;
+    private LocalDateTime dateDerniereMod;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "produits_id", referencedColumnName = "produitsId")

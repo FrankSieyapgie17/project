@@ -3,10 +3,13 @@ package com.licence.project.service.impl;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.dto.CmdClientDto;
+import com.licence.project.dto.FournisseurDto;
 import com.licence.project.dto.ProduitsDto;
-import com.licence.project.mapper.ProduitsMapper;
+import com.licence.project.dto.VenteDto;
+import com.licence.project.mapper.*;
 import com.licence.project.models.Produits;
-import com.licence.project.repository.ProduitsRepository;
+import com.licence.project.repository.*;
 import com.licence.project.service.ProduitService;
 import com.licence.project.validator.ProduitsValidator;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +31,15 @@ public class ProduitServiceImpl implements ProduitService {
     private final ProduitsMapper produitsMapper;
     private ProduitsValidator produitsValidator;
     private final ProduitsRepository produitsRepository;
+    private final VenteRepository venteRepository;
+    private final CmdClientRepositry cmdClientRepositry;
+    private final CategorieRepository categorieRepository;
+    private final FournisseurRepository fournisseurRepository;
+    private final VenteMapper venteMapper;
+    private final CategorieMapper categorieMapper;
+    private final FournisseurMapper fournisseurMapper;
+    private final CmdClientMapper cmdClientMapper;
+
     @Override
     public List<ProduitsDto> PoductList() {
         return this.produitsRepository.findAll().stream()
@@ -90,6 +102,30 @@ public class ProduitServiceImpl implements ProduitService {
         return Optional.of(dtoProd).orElseThrow(()->
                 new EntityNotFoundException("Le produit dont l'ID est" + id + "est introuvable",
                         ErrorCodes.PRODUCT_NOT_FOUND));
+    }
+
+    // Méthode permettant de recuperer l'historique des ventes
+    @Override
+    public List<VenteDto> historiqueVente(Long idProd) {
+        return venteRepository.findAllByProduitsId(idProd)
+                .stream().map(venteMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    //Méthode permettant de recuperer une historique des commandes client ( commande passées par les clients)
+    @Override
+    public List<CmdClientDto> historiqueCmdClient(Long idProd) {
+        return cmdClientRepositry.findAllByProduitsId(idProd)
+                .stream().map(cmdClientMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    //Méthode permettant de recuperer les produits par catégorie
+    @Override
+    public List<ProduitsDto> findProduitByCategorie(Long idCat) {
+        return produitsRepository.findAllByCategorieId(idCat)
+                .stream().map(produitsMapper::toDto)
+                .collect(Collectors.toList());
     }
 
     public String AleatoireCode(Produits produits){
