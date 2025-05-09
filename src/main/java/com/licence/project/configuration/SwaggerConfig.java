@@ -29,7 +29,7 @@ import io.swagger.v3.oas.annotations.servers.Server;
         servers = {
                 @Server(
                         description = "Local ENV",
-                        url = "http://localhost:8001"
+                        url = "http://localhost:8090"
                 ),
                 @Server(
                         description = "PROD ENV",

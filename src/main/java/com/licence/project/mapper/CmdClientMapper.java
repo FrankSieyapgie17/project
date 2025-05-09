@@ -4,7 +4,7 @@ import com.licence.project.dto.CmdClientDto;
 import com.licence.project.models.CmdClient;
 import org.mapstruct.Mapper;
 
-@Mapper(componentModel = "sprinf")
+@Mapper(componentModel = "spring")
 public interface CmdClientMapper extends EntityMapper<CmdClientDto, CmdClient> {
 
 }

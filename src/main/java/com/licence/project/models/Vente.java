@@ -28,6 +28,9 @@ public class Vente {
     @NotEmpty
     @Column(name = "prix_vente")
     private Integer prixVente;
+
+    @Column(name = "Qte_Cmdée")
+    private Integer quantite;
     @LastModifiedDate
     @Column(name = "date_vente")
     private LocalDateTime dateVente;
@@ -36,8 +39,7 @@ public class Vente {
     private StatutVente statut;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "produit_id",referencedColumnName = "produitsId")
-    private Produits Produits;
-
+    @JoinColumn(name = "produit_id")
+    private Produits produits;
 
 }

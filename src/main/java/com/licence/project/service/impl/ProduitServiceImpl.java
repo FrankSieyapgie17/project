@@ -107,7 +107,7 @@ public class ProduitServiceImpl implements ProduitService {
     // Méthode permettant de recuperer l'historique des ventes
     @Override
     public List<VenteDto> historiqueVente(Long idProd) {
-        return venteRepository.findAllByProduitsId(idProd)
+        return venteRepository.findAllByProduits(idProd)
                 .stream().map(venteMapper::toDto)
                 .collect(Collectors.toList());
     }

@@ -54,7 +54,7 @@ public class Fournisseur {
     private LocalDateTime dateDerniereMod;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "produits_id", referencedColumnName = "produitsId")
+    @JoinColumn(name = "produits_id")
     private Produits produits;
 
 

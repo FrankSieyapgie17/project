@@ -48,7 +48,7 @@ public class Client {
     private LocalDateTime dateDerniereMod;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "utilisateur_id", referencedColumnName = "utilisateurId")
+    @JoinColumn(name = "utilisateur_id")
     private Utilisateur utilisateur;
 
 }

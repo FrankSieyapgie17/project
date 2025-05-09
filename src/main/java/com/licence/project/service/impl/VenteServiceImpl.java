@@ -5,14 +5,14 @@ import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.dto.ProduitsDto;
+import com.licence.project.dto.StockageDto;
 import com.licence.project.dto.VenteDto;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.VenteMapper;
-import com.licence.project.models.Produits;
-import com.licence.project.models.StatutVente;
-import com.licence.project.models.Vente;
+import com.licence.project.models.*;
 import com.licence.project.repository.ProduitsRepository;
 import com.licence.project.repository.VenteRepository;
+import com.licence.project.service.StockageService;
 import com.licence.project.service.VenteService;
 import com.licence.project.validator.VenteValidator;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +37,8 @@ public class VenteServiceImpl implements VenteService {
     private final VenteValidator venteValidator;
     private final ProduitsRepository produitsRepository;
     private final ProduitsMapper produitsMapper;
+    private final StockageService stockageService;
+
     @Override
     public List<VenteDto> venteList() {
         return venteRepository.findAll()
@@ -85,11 +87,12 @@ public class VenteServiceImpl implements VenteService {
 
         }
         if(!errorsProduct.isEmpty()){
-            log.error("Un ou plusieurs articles n'ont pas été trouvés dans notre base de données {}", errorsProduct);
-            throw new InvalidEntity("", ErrorCodes.PRODUCT_NOT_FOUND, errorsProduct);
+            log.error("Un ou plusieurs produit (s) n'ont pas été trouvés dans notre base de données {}", errorsProduct);
+            throw new InvalidEntity("Produit (s) introuvable (s)", ErrorCodes.PRODUCT_NOT_FOUND, errorsProduct);
         }
 
        venteMapper.toDto(venteRepository.save(venteMapper.toEntity(venteDto)));
+        updateStockage(venteMapper.toEntity(venteDto));
         return "vente effectué avec succès";
     }
 
@@ -143,4 +146,17 @@ public class VenteServiceImpl implements VenteService {
         produitsMapper.toDto(produitsRepository.save(produitsMapper.toEntity(opProdDto)));
 
     }
-}
+
+    public void updateStockage (Vente vend) {
+                    StockageDto stockageDto = StockageDto.builder()
+                            .produitsDto(produitsMapper.toDto(vend.getProduits()))
+                            .quantite(vend.getQuantite())
+                            .sourceStock(SourceStock.Vente)
+                            .typeStock(TypeStock.SORTIE)
+                            .lastStockageDate(vend.getDateVente())
+                            .build();
+
+                    stockageService.removStock(stockageDto);
+                }
+    }
+

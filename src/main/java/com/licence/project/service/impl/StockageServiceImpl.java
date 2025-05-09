@@ -3,22 +3,24 @@ package com.licence.project.service.impl;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
-import com.licence.project.dto.ProduitsDto;
 import com.licence.project.dto.StockageDto;
 import com.licence.project.mapper.ProduitRecuMapper;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.StockageMapper;
-import com.licence.project.models.Produits;
 import com.licence.project.models.Stockage;
+import com.licence.project.models.TypeStock;
 import com.licence.project.repository.ProduitsRecuRepository;
 import com.licence.project.repository.ProduitsRepository;
 import com.licence.project.repository.StockageRepository;
+import com.licence.project.service.ProduitService;
 import com.licence.project.service.StockageService;
 import com.licence.project.validator.StockageValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -31,6 +33,7 @@ public class StockageServiceImpl implements StockageService {
     private final StockageRepository stockageRepository;
     private final StockageValidator stockageValidator;
     private final StockageMapper stockageMapper;
+    private final ProduitService produitService;
     private final ProduitsRecuRepository produitsRecuRepository;
     private final ProduitsRepository produitsRepository;
     private final ProduitsMapper produitsMapper;
@@ -56,7 +59,9 @@ public class StockageServiceImpl implements StockageService {
                         new EntityNotFoundException("le Stock ayant pour quantité " + quantite + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
     }
     @Override
-    public String addStock(StockageDto stockageDto) {
+    public StockageDto addStock(StockageDto stockageDto) {
+        return entreeStock(stockageDto, TypeStock.ENTREE);
+
        /* Optional<Stockage> opStock = stockageRepository.findById(stockId);
         StockageDto opStockDto = stockageMapper.toDto(opStock.get());
         Optional.of(opStockDto).orElseThrow(()-> new EntityNotFoundException(""));
@@ -69,17 +74,18 @@ public class StockageServiceImpl implements StockageService {
         opProdDto.setQuantite(opProdDto.getQuantite() - quantite);
         produitsMapper.toDto(produitsRepository.save(produitsMapper.toEntity(opProdDto)));
         */
-        return null;
+
     }
 
     @Override
-    public String removStock(StockageDto stockageDto) {
-        return null;
+    public StockageDto removStock(StockageDto stockageDto) {
+       return sortieStock(stockageDto, TypeStock.SORTIE);
     }
 
     @Override
     public StockageDto addCorrection(StockageDto stockageDto) {
-        return null;
+
+        return entreeStock(stockageDto, TypeStock.CORERECT_PLUS);
     }
 
     @Override
@@ -88,8 +94,13 @@ public class StockageServiceImpl implements StockageService {
     }
 
     @Override
-    public Integer stockProduit(Long idProd) {
-        return null;
+    public BigInteger stockProduit(Long idProd) {
+        if(idProd == null){
+            log.warn("Le produit est null");
+            return BigInteger.valueOf(-1);
+        }
+        produitService.abtenirId(idProd);
+        return stockageRepository.stockProduits(idProd);
     }
 
     @Override
@@ -102,6 +113,32 @@ public class StockageServiceImpl implements StockageService {
         StockageDto stockageDto = stockageMapper.toDto(optional.get());
         return Optional.of(stockageDto).orElseThrow(()->
                 new EntityNotFoundException("Le Stock dont l'id est " + id + "est introuvable dans la base de données", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+    }
+
+    public StockageDto entreeStock (StockageDto stockageDto ,TypeStock typeStock){
+        List<String> errorStock = stockageValidator.validation(stockageDto);
+        if(!errorStock.isEmpty()) {
+            log.error("Ce stock est invalide {}", stockageDto);
+            throw new InvalidEntity("Ce stock n'est pas valide", ErrorCodes.INVALID_STOCK, errorStock);
+        }
+        stockageDto.setQuantite(Math.abs(stockageDto.getQuantite()));
+        stockageDto.setTypeStock(typeStock);
+
+        return stockageMapper.toDto(stockageRepository.save(stockageMapper.toEntity(stockageDto)));
+    }
+
+    public StockageDto sortieStock(StockageDto stockageDto, TypeStock typeStock) {
+        List<String> errorStock = stockageValidator.validation(stockageDto);
+        if(!errorStock.isEmpty()) {
+            log.error("Ce stock est invalide {}", stockageDto);
+            throw new InvalidEntity("Ce stock n'est pas valide", ErrorCodes.INVALID_STOCK, errorStock);
+        }
+        stockageDto.setQuantite(
+                Math.abs(stockageDto.getQuantite()) * -1
+        );
+
+        stockageDto.setTypeStock(typeStock);
+        return stockageMapper.toDto(stockageRepository.save(stockageMapper.toEntity(stockageDto)));
     }
 
 

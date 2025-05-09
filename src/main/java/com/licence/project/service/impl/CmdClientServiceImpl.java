@@ -7,17 +7,17 @@ import com.licence.project.Exception.InvalidOperationException;
 import com.licence.project.dto.ClientDto;
 import com.licence.project.dto.CmdClientDto;
 import com.licence.project.dto.ProduitsDto;
+import com.licence.project.dto.StockageDto;
 import com.licence.project.mapper.ClientMapper;
 import com.licence.project.mapper.CmdClientMapper;
 import com.licence.project.mapper.ProduitsMapper;
-import com.licence.project.models.Client;
-import com.licence.project.models.CmdClient;
-import com.licence.project.models.Produits;
-import com.licence.project.models.StatusCmd;
+import com.licence.project.models.*;
 import com.licence.project.repository.ClientRepository;
 import com.licence.project.repository.CmdClientRepositry;
 import com.licence.project.repository.ProduitsRepository;
+import com.licence.project.repository.VenteRepository;
 import com.licence.project.service.CmdClientService;
+import com.licence.project.service.StockageService;
 import com.licence.project.validator.CmdClientValidator;
 import com.licence.project.validator.ProduitsValidator;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.awt.dnd.InvalidDnDOperationException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,9 +40,11 @@ public class CmdClientServiceImpl implements CmdClientService {
     private CmdClientMapper cmdClientMapper;
     private ClientMapper clientMapper;
     private final ProduitsMapper produitsMapper;
+    private final StockageService stockageService;
     private CmdClientValidator cmdClientValidator;
     private final ClientRepository clientRepository;
     private final ProduitsRepository produitsRepository;
+    private final VenteRepository venteRepository;
 
     @Override
     public List<CmdClientDto> CmdClientList() {
@@ -119,7 +120,10 @@ public class CmdClientServiceImpl implements CmdClientService {
         }
 
         cmdClientDto.setStatusCmd(statusCmd);
-        cmdClientMapper.toDto(cmdClientRepositry.save(cmdClientMapper.toEntity(cmdClientDto)));
+        CmdClientDto savedCmd = cmdClientMapper.toDto(cmdClientRepositry.save(cmdClientMapper.toEntity(cmdClientDto)));
+        if(cmdClientDto.commandeLivree()) {
+            updateStockage(idCmd);
+        }
         return "La mise à jour de cette commande a été effectuée avec succès";
     }
 
@@ -261,5 +265,21 @@ public class CmdClientServiceImpl implements CmdClientService {
             throw  new InvalidOperationException("Impossible de modifier une commande lorsq'elle est déjà livrée " + cmdClientDto.getClientDto().getId() + " n'est trouvé dans notre système", ErrorCodes.COMMANDE_NON_MODIFIABLE);
         }
         return null;
+    }
+
+    private void updateStockage (Long idProd) {
+        List<Vente> ventes = venteRepository.findAllByProduits(idProd);
+        ventes.forEach(vend -> {
+            StockageDto stockageDto = StockageDto.builder()
+                    .produitsDto(produitsMapper.toDto(vend.getProduits()))
+                    .quantite(vend.getQuantite())
+                    .sourceStock(SourceStock.Cmd_Client)
+                    .typeStock(TypeStock.SORTIE)
+                    .lastStockageDate(vend.getDateVente())
+                    .build();
+
+            stockageService.removStock(stockageDto);
+                }
+                );
     }
 }

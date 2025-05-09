@@ -27,12 +27,15 @@ public class Stockage {
     @LastModifiedDate
     @Column(name = "last_stockage_date")
     private LocalDateTime lastStockageDate;
+    private TypeStock typeStock;
+
+    private SourceStock sourceStock;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reception_id")
     private Reception reception;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "produits_id", referencedColumnName = "produitsId")
+    @JoinColumn(name = "produits_id")
     private Produits produits;
 }

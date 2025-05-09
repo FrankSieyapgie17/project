@@ -13,6 +13,7 @@ public class VenteDto {
     private Long id;
     private Integer prixVente;
     private LocalDateTime dateVente;
+    private Integer quantite;
     private StatutVente statut;
     private ProduitsDto produitsDto;
 }

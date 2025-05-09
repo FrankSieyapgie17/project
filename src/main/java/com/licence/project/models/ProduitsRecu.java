@@ -30,11 +30,11 @@ public class ProduitsRecu {
     private Integer quantite;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "produits_id", referencedColumnName = "produitsId")
+    @JoinColumn(name = "produits_id", referencedColumnName = "produits_id")
     private Produits produits;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reception_id", referencedColumnName = "receptionId")
+    @JoinColumn(name = "reception_id")
     private Reception reception;
 
 

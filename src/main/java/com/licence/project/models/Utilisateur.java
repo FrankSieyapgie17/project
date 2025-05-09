@@ -41,9 +41,9 @@ public class Utilisateur {
     @JoinTable(
             name = "roles_utilisateur",
             joinColumns = {
-                    @JoinColumn(name = "utilisateur_id", referencedColumnName = "utilisateurId"),
+                    @JoinColumn(name = "utilisateur_id"),
             },
-            inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "rolesId")
+            inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     private Set<Roles> roles;
 }

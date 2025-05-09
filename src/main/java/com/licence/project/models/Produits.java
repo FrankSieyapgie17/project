@@ -26,7 +26,7 @@ public class Produits {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
 
-    @Column(name = "produitsId")
+    @Column(name = "produits_id")
     private Long id;
     @Column(name = "nom_produit", nullable = false)
     private String nom;
