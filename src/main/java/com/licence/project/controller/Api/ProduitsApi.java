@@ -5,11 +5,16 @@ import com.licence.project.dto.FournisseurDto;
 import com.licence.project.dto.ProduitsDto;
 import com.licence.project.dto.VenteDto;
 import com.licence.project.models.Produits;
+import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RequestMapping(path = "produit")
+import static com.licence.project.Utils.Constance.APP_ROOT;
+
+
+@Api(APP_ROOT + "/produit")
+@RequestMapping(path = "produits")
 public interface ProduitsApi {
 
     @PostMapping(path = "create")

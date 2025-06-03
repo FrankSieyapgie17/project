@@ -35,11 +35,28 @@ spring:
     database: MYSQL
     hibernate:
       ddl-auto: update
-      dialect: org.hibernate.dialect.MySQL8Dialect
+      dialect: org.hibernate.dialect.MySQL7Dialect
   data:
     web:
       pageable:
         default-page-size: 20
+
+  mail:
+    host: smtp.gmail.com  # Serveur SMTP (Gmail, Outlook, etc.)
+    port: 587             # Port SMTP avec STARTTLS
+    username: votre-email@gmail.com  # Votre adresse email
+    password: votre-mot-de-passe     # Mot de passe ou app password
+    properties:
+      mail:
+        smtp:
+          auth: true                    # Authentification requise
+          starttls:
+            enable: true               # Activation du chiffrement STARTTLS
+          connectiontimeout: 60000      # Timeout de connexion (ms)
+          timeout: 3000                # Timeout général (ms)
+          writetimeout: 60000           # Timeout d'écriture (ms)
+    default-encoding: UTF-8
+
 logging:
   level:
     com.zaxxer.hikari.HikariConfig: DEBUG
@@ -47,3 +64,13 @@ logging:
 
 server:
   port: 8090
+
+application:
+  security:
+    jwt:
+      secret-key: 7c72284b3b5f40527979202b3e3656547945394f3732643a2a212b4a75
+      expiration: 86400000 # a day
+      refresh-token:
+        expiration: 604800000 #7days
+
+

@@ -9,6 +9,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -23,14 +24,8 @@ public class Vente {
     @Column(name = "venteId")
     private Long id;
     @NotEmpty
-    @Column(name = "prix_achat")
-    private Integer prixAchat;
-    @NotEmpty
     @Column(name = "prix_vente")
-    private Integer prixVente;
-
-    @Column(name = "Qte_Cmdée")
-    private Integer quantite;
+    private Integer prixAchat;
     @LastModifiedDate
     @Column(name = "date_vente")
     private LocalDateTime dateVente;
@@ -38,8 +33,14 @@ public class Vente {
     @Column(name = "statut")
     private StatutVente statut;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "produit_id")
-    private Produits produits;
+    @OneToMany(mappedBy = "vente")
+    private Set<LigneVente> ligneVentes;
+
+    @OneToOne
+    private Client client;
+
+
+
+
 
 }

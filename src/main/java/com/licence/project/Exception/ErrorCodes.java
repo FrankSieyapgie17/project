@@ -1,5 +1,6 @@
 package com.licence.project.Exception;
 
+
 public enum ErrorCodes {
     PRODUCT_NOT_FOUND(404),
     INVALID_PRODUCT(800),
@@ -23,10 +24,13 @@ public enum ErrorCodes {
     VENTE_NOT_FOUND(150),
     COMMANDE_NON_MODIFIABLE(404),
     INVALID_STOCK(156),
-    STOCK_NOT_FOUND(160)
-
-    ;
-
+    STOCK_NOT_FOUND(160),
+    VENTE_NON_MODIFIABLE(2000),
+    BAD_CREDENTIALS(406),
+    UTILISATEUR_ALREADY_EXITS(1900),
+    UTILISATEUR_CHANGE_PASSWORD_NOT_VALID(1990),
+    LIGNE_DE_VENTE_NOT_FOUND(2551),
+    RECEPTION_NON_MODIFIABLE(1325);
 
 
     private int code;
@@ -34,9 +38,8 @@ public enum ErrorCodes {
         this.code = code;
     }
 
-    public int getCode() {
-        return code;
-    }
-
 
 }
+
+
+

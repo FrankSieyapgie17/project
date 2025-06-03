@@ -12,7 +12,7 @@ import java.util.List;
 @RestController
 public class RolesController implements RolesApi {
 
-    private final RolesServcie rolesServcie;
+    private RolesServcie rolesServcie;
     @Override
     public List<RolesDto> rolesList() {
         return this.rolesServcie.roleList();

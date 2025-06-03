@@ -1,11 +1,13 @@
 package com.licence.project.validator;
 
 import com.licence.project.dto.ProduitsDto;
+import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class ProduitsValidator {
 
     public static List<String> validation(ProduitsDto produitsDto) {
@@ -16,6 +18,7 @@ public class ProduitsValidator {
            // errors.add("Veuillez mettre la photo correspondant à ce produit");
             errors.add("Veuillez enregistrer la marque à laquelle appartient ce produit");
             errors.add("Veuillez enregistrer le nom du produit");
+            errors.add("Veuillez selectionner une catégorie");
 
             return errors;
         }
@@ -36,6 +39,10 @@ public class ProduitsValidator {
         }
         if(produitsDto.getQuantite() == null){
             errors.add("Veuillez entrer la quantité de produits");
+        }
+
+        if(produitsDto.getCategorieDto() == null) {
+            errors.add("Veuillez selectionner une catégorie");
         }
 
         return errors;

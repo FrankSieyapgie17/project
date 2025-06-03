@@ -2,7 +2,6 @@ package com.licence.project.controller;
 
 import com.licence.project.controller.Api.CategorieApi;
 import com.licence.project.dto.CategorieDto;
-import com.licence.project.models.Categorie;
 import com.licence.project.service.CategorieService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,7 +13,7 @@ import java.util.List;
 @RestController
 public class CategorieController implements CategorieApi {
 
-    private final CategorieService categorieService;
+    private CategorieService categorieService;
 
     @Override
     public List<CategorieDto> findAll() {
@@ -33,7 +32,7 @@ public class CategorieController implements CategorieApi {
 
     @Override
     public CategorieDto findByNom(String nom) {
-        return this.findByNom(nom);
+        return this.categorieService.obtenirParNom(nom);
     }
 
     @Override

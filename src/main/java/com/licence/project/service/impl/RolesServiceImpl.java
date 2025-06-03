@@ -1,9 +1,11 @@
 package com.licence.project.service.impl;
 
+import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.dto.RolesDto;
 import com.licence.project.mapper.RolesMapper;
+import com.licence.project.models.Roles;
 import com.licence.project.repository.RolesRepository;
 import com.licence.project.service.RolesServcie;
 import com.licence.project.validator.RolesValidator;
@@ -12,12 +14,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
 @Slf4j
 @RequiredArgsConstructor
-@Service
 public class RolesServiceImpl implements RolesServcie {
 
     private final RolesRepository rolesRepository;
@@ -48,4 +50,16 @@ public class RolesServiceImpl implements RolesServcie {
         }
         this.rolesRepository.deleteById(id);
     }
+
+    @Override
+    public RolesDto findById(Long id) {
+        if (id == null) {
+            log.warn("Le role dont l'ID est ", + id + "est introuvable");
+            return null;
+        }
+       Optional<Roles> role = rolesRepository.findById(id);
+        RolesDto rolesDto = rolesMapper.toDto(role.get());
+        return Optional.of(rolesDto).orElseThrow(() -> new EntityNotFoundException("Le role dont l'ID est " + id + "est introuvable"));
+    }
 }
+

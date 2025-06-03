@@ -19,7 +19,7 @@ public class Roles {
 
     @Column(name = "rolesId")
     private Long id;
-    @Column(name = "libelle")
+    @Column(name = "libelle", unique = true)
     private String libelle;
 
     @ManyToMany(mappedBy = "roles")

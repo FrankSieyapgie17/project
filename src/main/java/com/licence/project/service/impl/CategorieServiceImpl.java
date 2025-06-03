@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @RequiredArgsConstructor
-@Service
 public class CategorieServiceImpl implements CategorieService {
 
 

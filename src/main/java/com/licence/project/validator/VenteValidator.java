@@ -13,13 +13,13 @@ public class VenteValidator {
 
         List<String> errors = new ArrayList<>();
         if(venteDto == null){
-
-            errors.add("Veuillez enregistrer le prix de vente de ce produit");
+            errors.add("Veuillez renseigner la date a laquelle le produit est vendu");
             errors.add("Veuillez enregistrer le statut de cette vente");
             return errors;
         }
-        if(venteDto.getPrixVente() == null){
-            errors.add("Veuillez enregistrer le prix de vente de ce produit");
+
+        if(venteDto.getDateVente() == null) {
+            errors.add("Veuillez renseigner la date a laquelle le produit est vendu");
         }
         if(venteDto.getStatut() == null){
             errors.add("Veuillez enregistrer le statut de cette vente");

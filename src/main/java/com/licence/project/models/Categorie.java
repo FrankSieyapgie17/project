@@ -34,7 +34,5 @@ public class Categorie {
     @Column(name = "date_creation", nullable = false, updatable = false)
     private LocalDateTime dateCreation;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "produits_id")
-    private  Produits produits;
+
 }

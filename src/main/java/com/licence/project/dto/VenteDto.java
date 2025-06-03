@@ -5,15 +5,20 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Data
 @Builder
 public class VenteDto {
 
     private Long id;
-    private Integer prixVente;
-    private LocalDateTime dateVente;
-    private Integer quantite;
     private StatutVente statut;
-    private ProduitsDto produitsDto;
+    private LocalDateTime dateVente;
+    private Set<LigneVenteDto> ligneVenteDtos;
+    private ClientDto clientDto;
+
+    public boolean isProduitVendu() {
+        return StatutVente.VENDU.equals(this.statut);
+    }
+
 }

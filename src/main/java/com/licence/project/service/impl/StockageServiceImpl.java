@@ -7,6 +7,7 @@ import com.licence.project.dto.StockageDto;
 import com.licence.project.mapper.ProduitRecuMapper;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.StockageMapper;
+import com.licence.project.models.Produits;
 import com.licence.project.models.Stockage;
 import com.licence.project.models.TypeStock;
 import com.licence.project.repository.ProduitsRecuRepository;
@@ -20,20 +21,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-
 @Slf4j
 @RequiredArgsConstructor
-@Service
 public class StockageServiceImpl implements StockageService {
     private final StockageRepository stockageRepository;
     private final StockageValidator stockageValidator;
     private final StockageMapper stockageMapper;
-    private final ProduitService produitService;
+    private ProduitService produitService;
     private final ProduitsRecuRepository produitsRecuRepository;
     private final ProduitsRepository produitsRepository;
     private final ProduitsMapper produitsMapper;
@@ -113,6 +111,25 @@ public class StockageServiceImpl implements StockageService {
         StockageDto stockageDto = stockageMapper.toDto(optional.get());
         return Optional.of(stockageDto).orElseThrow(()->
                 new EntityNotFoundException("Le Stock dont l'id est " + id + "est introuvable dans la base de données", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+    }
+
+    @Override
+    public List<StockageDto> stockageProduit(Long idProd) {
+        return stockageRepository.findAllParProduitId(idProd).stream().map(stockageMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Stockage findByProduits(Produits produits) {
+        return stockageRepository.findByProduits(produits).orElseThrow(() -> new EntityNotFoundException("ce produit est introuvable dans la base de données", ErrorCodes.PRODUCT_NOT_FOUND));
+    }
+
+    @Override
+    public Stockage fineProduitOrCreatStock(Produits produits) {
+        Stockage stockage = new Stockage();
+        stockage.setProduits(produits);
+        stockage.setQuantite(0);
+        return stockageRepository.findByProduits(produits).orElseGet(() -> stockageRepository.save(stockage));
     }
 
     public StockageDto entreeStock (StockageDto stockageDto ,TypeStock typeStock){

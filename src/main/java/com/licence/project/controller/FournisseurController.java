@@ -12,7 +12,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FournisseurController implements FournisseurApi {
 
-    private final FournisseurService fournisseurService;
+    private FournisseurService fournisseurService;
 
     @Override
     public List<FournisseurDto> fournisseurList() {

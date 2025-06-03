@@ -1,37 +1,47 @@
 package com.licence.project.controller.Api;
 
+import com.licence.project.dto.ChandePasswordDto;
 import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.dto.UtilisateurRoleDto;
+import io.swagger.annotations.Api;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RequestMapping(path = "utilisateur")
+import static com.licence.project.Utils.Constance.APP_ROOT;
+
+
+@Api(APP_ROOT + "/utilisateur")
+@RequestMapping(path = "utilisateurs")
 public interface UtilisateurApi {
 
     @GetMapping(path = "liste")
-    public List<UtilisateurDto> utilisateurList();
+    List<UtilisateurDto> utilisateurList();
 
     @GetMapping(path = "getId/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public UtilisateurDto findById(@PathVariable Long id);
+    UtilisateurDto findById(@PathVariable Long id);
 
     @PutMapping(path = "update")
-    public String update(@RequestBody UtilisateurDto utilisateurDto);
+    String update(@RequestBody UtilisateurDto utilisateurDto);
 
     @DeleteMapping(path = "delete/{id}")
-    public void delete(@PathVariable Long id);
+    void delete(@PathVariable Long id);
 
     @PostMapping(path = "create")
-    public UtilisateurDto creer(@RequestBody UtilisateurDto utilisateurDto);
+    UtilisateurDto creer(@RequestBody UtilisateurDto utilisateurDto);
 
-    @GetMapping(path = "getName", produces = MediaType.APPLICATION_JSON_VALUE)
-    public UtilisateurDto findByNom(String name);
+    @GetMapping(path = "getName/{name}", produces = MediaType.APPLICATION_JSON_VALUE)
+    UtilisateurDto findByNom(@PathVariable String name);
 
-    @GetMapping(path = "getEmail", produces = MediaType.APPLICATION_JSON_VALUE)
-    public UtilisateurDto findByEmail(String email);
+    @GetMapping(path = "getEmail/{email}", produces = MediaType.APPLICATION_JSON_VALUE)
+    UtilisateurDto findByEmail(@PathVariable String email);
 
     @PostMapping(path = "addRolesUser")
     String ajoutRoleUtilisateur(@RequestBody UtilisateurRoleDto utilisateurRoleDto);
+
+    @PostMapping(path = "update/password")
+    UtilisateurDto modifierModDePasse(@RequestBody ChandePasswordDto chandePasswordDto);
+
 
 }

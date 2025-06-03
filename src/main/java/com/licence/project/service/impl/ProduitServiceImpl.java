@@ -3,18 +3,21 @@ package com.licence.project.service.impl;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.dto.CategorieDto;
 import com.licence.project.dto.CmdClientDto;
-import com.licence.project.dto.FournisseurDto;
 import com.licence.project.dto.ProduitsDto;
 import com.licence.project.dto.VenteDto;
-import com.licence.project.mapper.*;
+import com.licence.project.mapper.CmdClientMapper;
+import com.licence.project.mapper.FournisseurMapper;
+import com.licence.project.mapper.ProduitsMapper;
+import com.licence.project.mapper.VenteMapper;
 import com.licence.project.models.Produits;
 import com.licence.project.repository.*;
+import com.licence.project.service.CategorieService;
 import com.licence.project.service.ProduitService;
 import com.licence.project.validator.ProduitsValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
@@ -23,20 +26,19 @@ import java.util.Random;
 import java.util.stream.Collectors;
 
 
-@Service
 @Slf4j
 @RequiredArgsConstructor
 public class ProduitServiceImpl implements ProduitService {
 
     private final ProduitsMapper produitsMapper;
-    private ProduitsValidator produitsValidator;
+    private final ProduitsValidator produitsValidator;
     private final ProduitsRepository produitsRepository;
     private final VenteRepository venteRepository;
     private final CmdClientRepositry cmdClientRepositry;
     private final CategorieRepository categorieRepository;
     private final FournisseurRepository fournisseurRepository;
     private final VenteMapper venteMapper;
-    private final CategorieMapper categorieMapper;
+    private CategorieService categorieService;
     private final FournisseurMapper fournisseurMapper;
     private final CmdClientMapper cmdClientMapper;
 
@@ -54,7 +56,6 @@ public class ProduitServiceImpl implements ProduitService {
             return null;
         }
         Optional<Produits> produitsOp = this.produitsRepository.findProduitsByCode(code);
-
         ProduitsDto dto = produitsMapper.toDto(produitsOp.get());
         return Optional.of(dto).orElseThrow(()->
                 new EntityNotFoundException("Le produit dont le code est" + code + "est introuvable",
@@ -86,7 +87,12 @@ public class ProduitServiceImpl implements ProduitService {
             log.error("le produit est invalide {}", produitsDto);
             throw new InvalidEntity("ce produit n'est pas valide", ErrorCodes.INVALID_PRODUCT, errors);
         }
-        return produitsMapper.toDto(produitsRepository.save(produitsMapper.toEntity(produitsDto)));
+
+        CategorieDto dto = categorieService.obtenirById(produitsDto.getCategorieDto().getId());
+        if(dto != null) {
+            this.produitsMapper.toDto(produitsRepository.save(produitsMapper.toEntity(produitsDto)));
+        }
+        return produitsDto;
     }
 
     @Override
@@ -107,7 +113,7 @@ public class ProduitServiceImpl implements ProduitService {
     // Méthode permettant de recuperer l'historique des ventes
     @Override
     public List<VenteDto> historiqueVente(Long idProd) {
-        return venteRepository.findAllByProduits(idProd)
+        return venteRepository.findAllByLigneVentes(idProd)
                 .stream().map(venteMapper::toDto)
                 .collect(Collectors.toList());
     }
@@ -123,12 +129,12 @@ public class ProduitServiceImpl implements ProduitService {
     //Méthode permettant de recuperer les produits par catégorie
     @Override
     public List<ProduitsDto> findProduitByCategorie(Long idCat) {
-        return produitsRepository.findAllByCategorieId(idCat)
+        return produitsRepository.findAllParCategorie(idCat)
                 .stream().map(produitsMapper::toDto)
                 .collect(Collectors.toList());
     }
 
-    public String AleatoireCode(Produits produits){
+    private String AleatoireCode(Produits produits){
         Random random = new Random();
         int randomInteger = random.nextInt(999999);
         String coder = String.format("%06d", randomInteger);

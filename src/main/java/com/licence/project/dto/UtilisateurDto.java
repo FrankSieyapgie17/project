@@ -1,11 +1,9 @@
 package com.licence.project.dto;
 
 
-import com.licence.project.models.Roles;
 import lombok.Builder;
 import lombok.Data;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Set;
 
@@ -18,6 +16,7 @@ public class UtilisateurDto {
     private String login;
     private String email;
     private String password;
+    private String tel;
     private LocalDateTime dateCreationUtil;
 
     private Set<RolesDto> roles;

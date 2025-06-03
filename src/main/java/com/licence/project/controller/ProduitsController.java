@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProduitsController implements ProduitsApi {
 
-    private final ProduitService produitsService;
+    private ProduitService produitsService;
 
     @Override
     public ProduitsDto create(ProduitsDto produitsDto){

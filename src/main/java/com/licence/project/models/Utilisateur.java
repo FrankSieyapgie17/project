@@ -33,6 +33,8 @@ public class Utilisateur {
     private String email;
     @Column(name = "password")
     private String password;
+    @Column(name = "téléphone")
+    private String tel;
     @CreatedDate
     @Column(name = "date")
     private LocalDateTime dateCreationUtil;

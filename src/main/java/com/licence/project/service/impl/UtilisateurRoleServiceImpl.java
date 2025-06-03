@@ -16,7 +16,6 @@ import java.util.Set;
 
 
 @RequiredArgsConstructor
-@Service
 public class UtilisateurRoleServiceImpl implements UtilisateurRoleService {
     private final UtilisateurRepository utilisateurRepository;
     private final UtilisateurMapper utilisateurMapper;

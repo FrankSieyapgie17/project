@@ -18,6 +18,4 @@ public class ProduitsDto {
     private LocalDateTime dateDernierMod;
 
     private CategorieDto categorieDto;
-
-
 }

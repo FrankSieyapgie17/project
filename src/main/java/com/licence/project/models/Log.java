@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedDate;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity
@@ -22,15 +21,23 @@ public class Log {
     @CreatedDate
     @Column(name = "date_log", nullable = false)
     private LocalDateTime dateLog;
+
     @Column(name = "message")
     private String message;
+
     @Column(name = "action")
     private String action;
+
     @Column(name = "source")
     private String source;
 
     @ManyToOne
-    @JoinColumn(name = "utilisateur_id", referencedColumnName = "utilisateurId")
+    @JoinColumn(name = "utilisateur_id")
     private Utilisateur utilisateur;
+
+    @PrePersist
+    public void persit() {
+        dateLog = LocalDateTime.now();
+    }
 
 }

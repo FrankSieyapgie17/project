@@ -14,7 +14,6 @@ public interface VenteRepository extends JpaRepository<Vente, Long> {
 
     Optional<Vente> findByStatut(StatutVente statutVente);
     Optional<Vente> findByDateVente(LocalDateTime date);
-
-    @Query("SELECT v FROM Vente v JOIN v.produits p WHERE p.id = :idProd")
-    List<Vente> findAllByProduits(@Param("idProd") Long idProd);
+    @Query("select c from Vente c JOIN c.ligneVentes l where l.id = : idLigVente ")
+    List<Vente> findAllByLigneVentes(@Param("idLigVente") Long idLigVente);
 }

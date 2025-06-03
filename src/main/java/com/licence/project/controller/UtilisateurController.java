@@ -1,22 +1,22 @@
 package com.licence.project.controller;
 
 import com.licence.project.controller.Api.UtilisateurApi;
+import com.licence.project.dto.ChandePasswordDto;
 import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.dto.UtilisateurRoleDto;
-import com.licence.project.models.Utilisateur;
 import com.licence.project.service.UtilisateurRoleService;
 import com.licence.project.service.UtilisateurService;
+import io.swagger.annotations.Api;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-
 @RequiredArgsConstructor
 @RestController
 public class UtilisateurController implements UtilisateurApi {
-    private final UtilisateurService utilisateurService;
-    private final UtilisateurRoleService utilisateurRoleService;
+    private UtilisateurService utilisateurService;
+    private UtilisateurRoleService utilisateurRoleService;
     @Override
     public List<UtilisateurDto> utilisateurList() {
         return this.utilisateurService.utilisateurList();
@@ -55,6 +55,11 @@ public class UtilisateurController implements UtilisateurApi {
     @Override
     public String ajoutRoleUtilisateur(UtilisateurRoleDto utilisateurRoleDto){
         return utilisateurRoleService.addRolesUser(utilisateurRoleDto);
+    }
+
+    @Override
+    public UtilisateurDto modifierModDePasse(ChandePasswordDto chandePasswordDto) {
+        return utilisateurService.changeMdp(chandePasswordDto);
     }
 
 

@@ -1,7 +1,6 @@
 package com.licence.project.controller.Api;
 
 import com.licence.project.dto.CategorieDto;
-import com.licence.project.models.Categorie;
 import io.swagger.annotations.Api;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -22,13 +21,13 @@ public interface CategorieApi {
     @PostMapping(path = "create", consumes = MediaType.APPLICATION_JSON_VALUE)
     public CategorieDto create(@RequestBody CategorieDto categorieDto);
 
-    @PutMapping(path = "update/{id}")
+    @PutMapping(path = "update", consumes = MediaType.APPLICATION_JSON_VALUE )
     public String updateCategorie(@RequestBody CategorieDto categorieDto);
 
-    @GetMapping(path = "name")
+    @GetMapping(path = "name", produces = MediaType.APPLICATION_JSON_VALUE)
     public CategorieDto findByNom(String nom);
 
-    @GetMapping("del/{id}")
+    @GetMapping(path = "del/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public CategorieDto findById(@PathVariable Long id);
 
     @DeleteMapping(path = "delete/{id}")

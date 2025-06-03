@@ -10,4 +10,5 @@ public interface RolesServcie {
     List<RolesDto> roleList();
     RolesDto creerRole(RolesDto rolesDto);
     void deleteRole(Long id);
+    RolesDto findById(Long id);
 }

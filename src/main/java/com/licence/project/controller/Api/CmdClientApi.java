@@ -3,13 +3,18 @@ package com.licence.project.controller.Api;
 import com.licence.project.dto.CmdClientDto;
 import com.licence.project.models.CmdClient;
 import com.licence.project.models.StatusCmd;
+import io.swagger.annotations.Api;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-@RequestMapping(path = "commandeClient")
+import static com.licence.project.Utils.Constance.APP_ROOT;
+
+
+@Api(APP_ROOT + "/commandeClient")
+@RequestMapping(path = "commandeClients")
 public interface CmdClientApi {
     @GetMapping(path = "liste")
     public List<CmdClientDto> CmdClientList();

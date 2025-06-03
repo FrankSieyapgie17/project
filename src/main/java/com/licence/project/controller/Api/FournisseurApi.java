@@ -1,11 +1,16 @@
 package com.licence.project.controller.Api;
 
 import com.licence.project.dto.FournisseurDto;
+import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RequestMapping(path = "fournisseur")
+import static com.licence.project.Utils.Constance.APP_ROOT;
+
+
+@Api(APP_ROOT + "/fourisseur")
+@RequestMapping(path = "fournisseurs")
 public interface FournisseurApi {
 
     @GetMapping(path = "liste")

@@ -12,10 +12,7 @@ import com.licence.project.mapper.ClientMapper;
 import com.licence.project.mapper.CmdClientMapper;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.models.*;
-import com.licence.project.repository.ClientRepository;
-import com.licence.project.repository.CmdClientRepositry;
-import com.licence.project.repository.ProduitsRepository;
-import com.licence.project.repository.VenteRepository;
+import com.licence.project.repository.*;
 import com.licence.project.service.CmdClientService;
 import com.licence.project.service.StockageService;
 import com.licence.project.validator.CmdClientValidator;
@@ -27,24 +24,25 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
 @RequiredArgsConstructor
-@Service
 public class CmdClientServiceImpl implements CmdClientService {
 
     private final CmdClientRepositry cmdClientRepositry;
     private CmdClientMapper cmdClientMapper;
     private ClientMapper clientMapper;
     private final ProduitsMapper produitsMapper;
-    private final StockageService stockageService;
+    private StockageService stockageService;
     private CmdClientValidator cmdClientValidator;
     private final ClientRepository clientRepository;
     private final ProduitsRepository produitsRepository;
     private final VenteRepository venteRepository;
+    private final LigneVenteRepository ligneVenteRepository;
 
     @Override
     public List<CmdClientDto> CmdClientList() {
@@ -109,7 +107,7 @@ public class CmdClientServiceImpl implements CmdClientService {
        checkIdCmd(idCmd);
        if(!StringUtils.hasLength(String.valueOf(statusCmd))){
            log.error("Le status de la commande client est null");
-           throw  new InvalidOperationException("Impossible de modifier le status d'une commande dont l'ID est null " + idCmd + " n'est trouvé dans notre système", ErrorCodes.COMMANDE_NON_MODIFIABLE);
+           throw  new InvalidOperationException("Impossible de modifier le status d'une commande dont l'ID est null ", ErrorCodes.COMMANDE_NON_MODIFIABLE);
        }
 
        CmdClientDto cmdClientDto = obtenirId(idCmd);
@@ -120,10 +118,11 @@ public class CmdClientServiceImpl implements CmdClientService {
         }
 
         cmdClientDto.setStatusCmd(statusCmd);
-        CmdClientDto savedCmd = cmdClientMapper.toDto(cmdClientRepositry.save(cmdClientMapper.toEntity(cmdClientDto)));
+        CmdClient savedCmd = cmdClientRepositry.save(cmdClientMapper.toEntity(cmdClientDto));
         if(cmdClientDto.commandeLivree()) {
             updateStockage(idCmd);
         }
+        cmdClientMapper.toDto(savedCmd);
         return "La mise à jour de cette commande a été effectuée avec succès";
     }
 
@@ -267,19 +266,18 @@ public class CmdClientServiceImpl implements CmdClientService {
         return null;
     }
 
-    private void updateStockage (Long idProd) {
-        List<Vente> ventes = venteRepository.findAllByProduits(idProd);
-        ventes.forEach(vend -> {
+    private void updateStockage (Long idVente) {
+        List<LigneVente> ligneVentes = ligneVenteRepository.findAllById(Collections.singleton(idVente));
+        ligneVentes.forEach(ligne -> {
             StockageDto stockageDto = StockageDto.builder()
-                    .produitsDto(produitsMapper.toDto(vend.getProduits()))
-                    .quantite(vend.getQuantite())
-                    .sourceStock(SourceStock.Cmd_Client)
+                    .sourceStock(SourceStock.Vente)
                     .typeStock(TypeStock.SORTIE)
-                    .lastStockageDate(vend.getDateVente())
+                    .quantite(ligne.getQuantite())
+                    .lastStockageDate(ligne.getVente().getDateVente())
                     .build();
 
             stockageService.removStock(stockageDto);
-                }
-                );
+        });
+
     }
 }

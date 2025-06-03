@@ -4,6 +4,7 @@ package com.licence.project.controller;
 import com.licence.project.controller.Api.StockageApi;
 import com.licence.project.dto.StockageDto;
 import com.licence.project.service.StockageService;
+import io.swagger.annotations.Api;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,7 +14,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 public class StockageController implements StockageApi {
-    private final StockageService stockageService;
+    private StockageService stockageService;
     @Override
     public List<StockageDto> stockageList() {
         return stockageService.stockageList();

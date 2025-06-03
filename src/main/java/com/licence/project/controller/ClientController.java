@@ -2,6 +2,7 @@ package com.licence.project.controller;
 
 import com.licence.project.controller.Api.ClientApi;
 import com.licence.project.dto.ClientDto;
+import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.service.ClientService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,7 +13,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ClientController implements ClientApi {
 
-    private final ClientService clientService;
+    private ClientService clientService;
     @Override
     public List<ClientDto> clientList() {
         return clientService.clientList();
@@ -29,8 +30,8 @@ public class ClientController implements ClientApi {
     }
 
     @Override
-    public String creerClient(ClientDto clientDto) {
-        return clientService.creerClient(clientDto);
+    public String creerClient(ClientDto clientDto, UtilisateurDto utilisateurDto) {
+        return clientService.creerClient(clientDto, utilisateurDto);
     }
 
     @Override

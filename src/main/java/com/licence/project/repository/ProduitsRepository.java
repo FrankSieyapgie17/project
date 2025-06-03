@@ -2,6 +2,8 @@ package com.licence.project.repository;
 
 import com.licence.project.models.Produits;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,6 +11,7 @@ import java.util.Optional;
 public interface ProduitsRepository extends JpaRepository<Produits, Long> {
     Optional<Produits> findProduitsByCode(String code);
 
-    List<Produits> findAllByCategorieId(Long idCat);
+    @Query("select p from Produits p JOIN p.categorie c where c.id = :idCat")
+    List<Produits> findAllParCategorie(@Param("idCat") Long idCat);
 
 }

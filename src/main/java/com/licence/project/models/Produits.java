@@ -48,11 +48,12 @@ public class Produits {
     private Integer prixUnitaire;
     @Column(name = "photo")
     private String photo;
-    @Column(name = "QtProd")
+    @Column(name = "Seuil_stock")
     private Integer quantite;
 
-    @OneToMany(mappedBy = "produits")
-    private Set<Categorie> categorie;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "categorie_id")
+    private  Categorie categorie;
 
 
 

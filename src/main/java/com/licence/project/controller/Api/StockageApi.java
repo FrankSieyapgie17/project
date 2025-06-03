@@ -1,13 +1,18 @@
 package com.licence.project.controller.Api;
 
 import com.licence.project.dto.StockageDto;
+import io.swagger.annotations.Api;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigInteger;
 import java.util.List;
 
-@RequestMapping(path = "stockage")
+import static com.licence.project.Utils.Constance.APP_ROOT;
+
+
+@Api(APP_ROOT + "/stockage")
+@RequestMapping(path = "stockages")
 public interface StockageApi {
 
     @GetMapping(path = "liste", produces = MediaType.APPLICATION_JSON_VALUE)
