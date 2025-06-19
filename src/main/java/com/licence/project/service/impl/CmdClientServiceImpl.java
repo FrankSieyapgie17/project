@@ -12,6 +12,9 @@ import com.licence.project.mapper.ClientMapper;
 import com.licence.project.mapper.CmdClientMapper;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.models.*;
+import com.licence.project.models.enumeration.SourceStock;
+import com.licence.project.models.enumeration.StatusCmd;
+import com.licence.project.models.enumeration.TypeStock;
 import com.licence.project.repository.*;
 import com.licence.project.service.CmdClientService;
 import com.licence.project.service.StockageService;
@@ -19,7 +22,6 @@ import com.licence.project.validator.CmdClientValidator;
 import com.licence.project.validator.ProduitsValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;

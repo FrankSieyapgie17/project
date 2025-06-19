@@ -15,18 +15,24 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 @RequestMapping(path = "clients")
 public interface ClientApi {
 
-    @GetMapping(path = "liste", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/liste", consumes = MediaType.APPLICATION_JSON_VALUE)
     List<ClientDto> clientList();
-    @GetMapping(path = "getEamil", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ClientDto findByEmail(String email);
-    @GetMapping(path = "getNom")
-    ClientDto findByNom(String nom);
-    @PostMapping(path = "creer", consumes = MediaType.APPLICATION_JSON_VALUE)
-    String creerClient(@RequestBody ClientDto clientDto, @RequestBody UtilisateurDto utilisateurDto);
-    @PutMapping(path = "update")
+
+    @GetMapping(path = "/getEamil/{email}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ClientDto findByEmail(@PathVariable String email);
+
+    @GetMapping(path = "/getNom/{nom}")
+    ClientDto findByNom(@PathVariable String nom);
+
+    @PostMapping(path = "/creer", consumes = MediaType.APPLICATION_JSON_VALUE)
+    String creerClient(@RequestBody ClientDto clientDto);
+
+    @PutMapping(path = "/update")
     String updateClient(@RequestBody ClientDto clientDto);
-    @DeleteMapping(path = "delete")
+
+    @DeleteMapping(path = "/delete/{id}")
     void delete(@PathVariable Long  id);
-    @GetMapping(path = "getId", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ClientDto obtenirId(Long id);
+
+    @GetMapping(path = "/getId/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ClientDto obtenirId(@PathVariable Long id);
 }

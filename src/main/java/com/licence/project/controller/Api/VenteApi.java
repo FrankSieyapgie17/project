@@ -3,11 +3,10 @@ package com.licence.project.controller.Api;
 import com.licence.project.dto.LigneVenteDto;
 import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.dto.VenteDto;
-import com.licence.project.models.StatutVente;
+import com.licence.project.models.enumeration.StatutVente;
 import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -21,19 +20,19 @@ public interface VenteApi {
     @GetMapping(path = "list")
     List<VenteDto> venteList();
 
-    @GetMapping(path = "getDate")
-    VenteDto findByDate(LocalDateTime date);
+    @GetMapping(path = "getDate/{date}")
+    VenteDto findByDate(@PathVariable LocalDateTime date);
 
-    @GetMapping(path = "getStatut")
-    VenteDto findByStatut(StatutVente statutVente);
+    @GetMapping(path = "getStatut/{statutVente}")
+    List<VenteDto> findAllByStatut(@PathVariable StatutVente statutVente);
 
     @PostMapping(path = "create/vente")
-    String creerVente(@RequestBody VenteDto venteDto, UtilisateurDto utilisateurDto);
+    String creerVente(@RequestBody VenteDto venteDto);
 
     @DeleteMapping(path = "delete/vente/{id}")
     void delete(@PathVariable Long  id);
 
-    @GetMapping(path = "getId/vente")
+    @GetMapping(path = "/vente/getId/{id}")
     VenteDto obtenirId(@PathVariable Long id);
 
     @PatchMapping(path = "update/client/{idVente}/{idClient}")
@@ -48,7 +47,7 @@ public interface VenteApi {
     @PatchMapping(path = "del/{idVente}/{idLigVente}")
     VenteDto deleteProduit(@PathVariable Long idVente,@PathVariable Long idLigVente);
 
-    @PatchMapping(path = "update/statusVente/{idVente}")
+    @PatchMapping(path = "update/statusVente/{idVente}/{statutVente}")
     VenteDto updateStatusVente(@PathVariable Long idVente,@PathVariable StatutVente statutVente);
 
     @GetMapping(path = "all/ligneVente/{idVente}")

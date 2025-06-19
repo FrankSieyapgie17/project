@@ -4,9 +4,8 @@ import com.licence.project.controller.Api.VenteApi;
 import com.licence.project.dto.LigneVenteDto;
 import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.dto.VenteDto;
-import com.licence.project.models.StatutVente;
+import com.licence.project.models.enumeration.StatutVente;
 import com.licence.project.service.VenteService;
-import io.swagger.annotations.Api;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class VenteController implements VenteApi {
 
-    private VenteService venteService;
+    private final VenteService venteService;
 
     @Override
     public List<VenteDto> venteList() {
@@ -30,13 +29,13 @@ public class VenteController implements VenteApi {
     }
 
     @Override
-    public VenteDto findByStatut(StatutVente statutVente) {
-        return venteService.findByStatut(statutVente);
+    public List<VenteDto> findAllByStatut(StatutVente statutVente) {
+        return venteService.findAllByStatut(statutVente);
     }
 
     @Override
-    public String creerVente(VenteDto venteDto, UtilisateurDto utilisateurDto) {
-        return venteService.creerVente(venteDto, utilisateurDto);
+    public String creerVente(VenteDto venteDto) {
+        return venteService.creerVente(venteDto);
     }
 
     @Override

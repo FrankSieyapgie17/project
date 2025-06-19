@@ -2,7 +2,7 @@ package com.licence.project.controller;
 
 import com.licence.project.controller.Api.CmdClientApi;
 import com.licence.project.dto.CmdClientDto;
-import com.licence.project.models.StatusCmd;
+import com.licence.project.models.enumeration.StatusCmd;
 import com.licence.project.repository.CmdClientRepositry;
 import com.licence.project.service.CmdClientService;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,6 @@ import java.util.List;
 public class CmdClientController implements CmdClientApi {
 
     private CmdClientService cmdClientService;
-    private final CmdClientRepositry cmdClientRepositry;
     @Override
     public List<CmdClientDto> CmdClientList() {
         return this.cmdClientService.CmdClientList();

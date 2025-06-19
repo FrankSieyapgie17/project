@@ -3,12 +3,14 @@ package com.licence.project.dto;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 import java.util.Set;
 
 @Data
 @Builder
+@ToString
 public class UtilisateurDto {
 
     private Long id;
@@ -17,7 +19,6 @@ public class UtilisateurDto {
     private String email;
     private String password;
     private String tel;
-    private LocalDateTime dateCreationUtil;
 
     private Set<RolesDto> roles;
 }

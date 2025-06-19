@@ -12,6 +12,6 @@ public class ReceptionDto {
     private LocalDateTime dateReception;
     private Set<ProduitRecuDto> produitRecuDtos;
 
-    private FournisseurDto cd ;
+    private FournisseurDto fournisseurDto;
 
 }

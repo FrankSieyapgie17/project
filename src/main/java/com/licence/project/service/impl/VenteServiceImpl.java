@@ -5,27 +5,31 @@ import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.Exception.InvalidOperationException;
+import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.*;
-import com.licence.project.mapper.ClientMapper;
-import com.licence.project.mapper.LigneVenteMapper;
-import com.licence.project.mapper.ProduitsMapper;
-import com.licence.project.mapper.VenteMapper;
-import com.licence.project.models.*;
+import com.licence.project.mapper.*;
+import com.licence.project.models.Client;
+import com.licence.project.models.LigneVente;
+import com.licence.project.models.Produits;
+import com.licence.project.models.Vente;
+import com.licence.project.models.enumeration.SourceStock;
+import com.licence.project.models.enumeration.StatutVente;
+import com.licence.project.models.enumeration.TypeStock;
 import com.licence.project.repository.ClientRepository;
 import com.licence.project.repository.LigneVenteRepository;
 import com.licence.project.repository.ProduitsRepository;
 import com.licence.project.repository.VenteRepository;
+import com.licence.project.service.LogService;
 import com.licence.project.service.StockageService;
 import com.licence.project.service.VenteService;
 import com.licence.project.validator.ProduitsValidator;
 import com.licence.project.validator.VenteValidator;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,21 +37,23 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-
+@Service
 @Slf4j
 @RequiredArgsConstructor
 public class VenteServiceImpl implements VenteService {
 
     private final VenteRepository venteRepository;
     private final VenteMapper venteMapper;
-    private final VenteValidator venteValidator;
     private final ProduitsRepository produitsRepository;
     private final ProduitsMapper produitsMapper;
-    private StockageService stockageService;
+    private final StockageService stockageService;
     private final LigneVenteMapper ligneVenteMapper;
     private final LigneVenteRepository ligneVenteRepository;
     private final ClientRepository clientRepository;
-    private ClientMapper clientMapper;
+    private final ClientMapper clientMapper;
+    private final UtilisateurMapper utilisateurMapper;
+    private final LogService logService;
+    private final ServiceUtils serviceUtils;
 
     @Override
     public List<VenteDto> venteList() {
@@ -62,65 +68,79 @@ public class VenteServiceImpl implements VenteService {
             log.error("Vente(s) introuvable(s)");
             return null;
         }
-
-        Optional<Vente> opVente = venteRepository.findByDateVente(date);
-        VenteDto opVenteDto = venteMapper.toDto(opVente.get());
-        return Optional.of(opVenteDto).orElseThrow(() ->
+        return venteRepository.findByDateVente(date).map(venteMapper::toDto)
+                .orElseThrow(() ->
                 new EntityNotFoundException("Aucune vente correspondant à ce statut n'existe", ErrorCodes.VENTE_NOT_FOUND));
     }
 
     @Override
-    public VenteDto findByStatut(StatutVente statutVente) {
+    public List<VenteDto> findAllByStatut(StatutVente statutVente) {
         if (statutVente == null) {
-            log.error("Vente(s) introuvable(s)");
-            return null;
+            log.error("Statut de vente null");
+            throw new InvalidOperationException("Le statut est requis", ErrorCodes.INVALID_VENTE);
         }
 
-        Optional<Vente> opVente = venteRepository.findByStatut(statutVente);
-        VenteDto opVenteDto = venteMapper.toDto(opVente.get());
-        return Optional.of(opVenteDto).orElseThrow(() ->
-                new EntityNotFoundException("Aucune vente correspondant à ce statut n'existe", ErrorCodes.VENTE_NOT_FOUND));
+        List<Vente> ventes = venteRepository.findAllByStatut(statutVente);
+
+        if (ventes.isEmpty()) {
+            throw new EntityNotFoundException("Aucune vente avec le statut : " + statutVente, ErrorCodes.VENTE_NOT_FOUND);
+        }
+
+        return ventes.stream()
+                .map(venteMapper::toDto)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public String creerVente(VenteDto venteDto, UtilisateurDto utilisateurDto) {
-        List<String> errorsVente = venteValidator.validation(venteDto);
-        if (!errorsVente.isEmpty()) {
-            log.error("Cette vente n'est pas valide");
-            throw new InvalidEntity("Cette vente n'est pas valide", ErrorCodes.INVALID_VENTE, errorsVente);
-        }
-        if (venteDto != null && venteDto.isProduitVendu()) { // il s'agira d'une modif si c'est le cas
-            log.error("Vous ne pouvez pas modifier une vente lorsqu'elle est déjà effectuée");
-            throw new InvalidOperationException("Impossible de modifier une vente lorsq'elle est déjà effectuée ", ErrorCodes.VENTE_NON_MODIFIABLE);
-
-        }
-
-        List<String> prodErors = new ArrayList<>();
-
-        venteDto.getLigneVenteDtos().forEach(ligneVenteDto -> {
-            Optional<Produits> prod = produitsRepository.findById(ligneVenteDto.getProduitsDto().getId());
-
-            if (prod.isEmpty()) {
-                log.error("Aucun article trouvé dans la BD avec cet ID" + ligneVenteDto.getProduitsDto().getId());
+    @Transactional
+    public String creerVente(VenteDto venteDto) {
+            List<String> errorsVente = VenteValidator.validation(venteDto);
+            if (!errorsVente.isEmpty()) {
+                log.error("Cette vente n'est pas valide");
+                throw new InvalidEntity("Cette vente n'est pas valide", ErrorCodes.INVALID_VENTE, errorsVente);
+            }
+            if (venteDto != null && venteDto.isProduitVendu()) { // il s'agira d'une modif si c'est le cas
+                log.error("Vous ne pouvez pas modifier une vente lorsqu'elle est déjà effectuée");
+                throw new InvalidOperationException("Impossible de modifier une vente lorsq'elle est déjà effectuée ", ErrorCodes.VENTE_NON_MODIFIABLE);
             }
 
-            if (!prodErors.isEmpty()) {
-                log.error("Ce Produit n'est pas valide {}", prodErors);
-                throw new InvalidEntity("Ce produit n'est pas valide", ErrorCodes.INVALID_VENTE, prodErors);
-            }
-        });
-        Vente saved = venteRepository.save(venteMapper.toEntity(venteDto));
-        venteDto.getLigneVenteDtos().forEach(ligneVenteDto -> {
-                    LigneVente ligneVente = ligneVenteMapper.toEntity(ligneVenteDto);
-                    ligneVente.setVente(saved);
-                    ligneVenteRepository.save(ligneVente);
+            Client client = clientRepository.findById(venteDto.getClientDto().getId()).orElseThrow(() -> new EntityNotFoundException("Le client avec l'id " + venteDto.getClientDto().getId() + "est introuvable dans notres système"));
+            ClientDto clientDto = clientMapper.toDto(client);
+
+            List<String> prodErors = new ArrayList<>();
+
+            venteDto.getLigneVenteDtos().forEach(ligneVenteDto -> {
+                Optional<Produits> prod = produitsRepository.findById(ligneVenteDto.getProduitsDto().getId());
+
+                if (prod.isEmpty()) {
+                    log.error("Aucun article trouvé dans la BD avec cet ID" + ligneVenteDto.getProduitsDto().getId());
                 }
-        );
-        venteMapper.toDto(saved);
-        venteDto.setStatut(StatutVente.VENDU);
-        updateStockage(venteDto.getId());
-        return "vente effectué avec succès";
-    }
+
+                if (!prodErors.isEmpty()) {
+                    log.error("Ce Produit n'est pas valide {}", prodErors);
+                    throw new InvalidEntity("Ce produit n'est pas valide", ErrorCodes.INVALID_VENTE, prodErors);
+                }
+            });
+
+            Vente saved = venteRepository.save(venteMapper.toEntity(venteDto));
+            saved.setClient(client);
+            venteDto.getLigneVenteDtos().forEach(ligneVenteDto -> {
+                        LigneVente ligneVente = ligneVenteMapper.toEntity(ligneVenteDto);
+                        ligneVente.setVente(saved);
+                        ligneVente.setProduits(produitsRepository.getReferenceById(ligneVenteDto.getProduitsDto().getId()));
+                        ligneVente.setQuantite(ligneVenteDto.getQuantite());
+                        ligneVente.setPrixUnitaire(ligneVenteDto.getPrixUnitaire());
+                        ligneVente.setTotal(ligneVenteDto.getTotal());
+                        ligneVenteRepository.save(ligneVente);
+            updateStockage(venteDto.getId());
+        });
+            venteMapper.toDto(saved);
+            venteDto.setStatut(StatutVente.VENDU);
+            updateStockage(venteDto.getId());
+            //logService.logAction("Ventes de produits","Vente","Table Vente", utilisateurMapper.toDto(serviceUtils.currentUser()));
+            return "vente effectué avec succès";
+        }
+
 
     @Override
     public void delete(Long id) {
@@ -149,9 +169,64 @@ public class VenteServiceImpl implements VenteService {
         return venteMapper.toDto(venteRepository.save(venteMapper.toEntity(ventedto)));
     }
 
-
     @Override
-    public VenteDto updateQteVente(Long idVente, Long idLigVente, Integer quantite) {
+    @Transactional
+    public VenteDto updateQteVente(Long idVente, Long idLigVente, Integer nouvelleQuantite) {
+        checkIdVente(idVente);
+        checkLigneVente(idLigVente);
+
+        if (nouvelleQuantite == null || nouvelleQuantite <= 0) {
+            log.error("Quantité invalide : {}", nouvelleQuantite);
+            throw new InvalidOperationException("Impossible de modifier une vente avec une quantité invalide", ErrorCodes.VENTE_NON_MODIFIABLE);
+        }
+
+        Vente vente = venteRepository.findByIdWithDetails(idVente).orElseThrow(() -> new EntityNotFoundException("Vente non trouvée", ErrorCodes.VENTE_NOT_FOUND));
+
+        VenteDto venteDto = venteMapper.toDto(vente);
+        if (venteDto.isProduitVendu()) {
+            log.error("Vente déjà soumise, modification refusée");
+            throw new InvalidOperationException("Impossible de modifier une vente déjà soumise", ErrorCodes.VENTE_NON_MODIFIABLE);
+        }
+
+        LigneVente ligneVente = ligneVenteRepository.findById(idLigVente)
+                .orElseThrow(() -> new EntityNotFoundException("Ligne de vente introuvable", ErrorCodes.LIGNE_DE_VENTE_NOT_FOUND));
+
+        Integer ancienneQuantite = ligneVente.getQuantite();
+        int difference = nouvelleQuantite - ancienneQuantite;
+
+        // Mise à jour de la quantité
+        ligneVente.setQuantite(nouvelleQuantite);
+        ligneVente.setTotal(nouvelleQuantite * ligneVente.getPrixUnitaire());
+        ligneVenteRepository.save(ligneVente);
+
+        // Mise à jour du stock
+        StockageDto stockageDto = StockageDto.builder()
+                .produitsDto(produitsMapper.toDto(ligneVente.getProduits()))
+                .quantite(Math.abs(difference))
+                .build();
+
+        if (difference > 0) {
+            // L'utilisateur a augmenté la quantité => sortie de stock
+            stockageService.removStock(stockageDto);
+        } else if (difference < 0) {
+            // L'utilisateur a réduit la quantité => retour dans le stock
+            stockageService.addStock(stockageDto);
+        }
+
+        // Optionnel : recalcul du total de la vente
+        List<LigneVente> lignes = ligneVenteRepository.findAllByVenteId(idVente);
+        int nouveauTotal = lignes.stream().mapToInt(LigneVente::getTotal).sum();
+        Vente ventes = venteRepository.findById(idVente).orElseThrow();
+        vente.setTotalVente(nouveauTotal);
+        venteRepository.save(ventes);
+
+        return venteMapper.toDto(ventes);
+    }
+
+
+
+    //@Override
+    public VenteDto pdateQteVente(Long idVente, Long idLigVente, Integer quantite) {
         checkIdVente(idVente);
         checkLigneVente(idLigVente);
 
@@ -171,6 +246,7 @@ public class VenteServiceImpl implements VenteService {
             throw new EntityNotFoundException("Aucune ligne de vente n'a été trouvée avec l'ID " + idLigVente, ErrorCodes.LIGNE_DE_VENTE_NOT_FOUND);
         }
         LigneVente ligVente = ligneVenteOpt.get();
+
         ligVente.setQuantite(quantite);
         ligneVenteRepository.save(ligVente);
         return ventedto;
@@ -178,7 +254,40 @@ public class VenteServiceImpl implements VenteService {
 
 
     @Override
+    @Transactional
     public VenteDto modifierClient(Long idVente, Long idClient) {
+        checkIdVente(idVente);
+        checkIdClient(idClient);
+
+        Vente vente = venteRepository.findByIdWithAllDetails(idVente) // méthode avec JOIN FETCH client
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Vente introuvable avec l'id " + idVente,
+                        ErrorCodes.VENTE_NOT_FOUND
+                ));
+
+        if (vente.getStatut() == StatutVente.VENDU) {
+            log.error("Vous ne pouvez pas modifier une vente lorsqu'elle est déjà effectuée");
+            throw new InvalidOperationException(
+                    "Impossible de modifier une vente déjà soumise",
+                    ErrorCodes.VENTE_NON_MODIFIABLE
+            );
+        }
+
+        Client client = clientRepository.findById(idClient)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Aucun client avec l'id " + idClient + " trouvé",
+                        ErrorCodes.CLIENT_NOT_FOUND
+                ));
+        // Mise à jour du client dans l'entité Vente
+        vente.setClient(client);
+        Vente saved = venteRepository.save(vente);
+
+        return venteMapper.toDto(saved);
+    }
+
+
+
+    /*public VenteDto odifierClient(Long idVente, Long idClient) {
         checkIdVente(idVente);
         checkIdClient(idClient);
         VenteDto venteDto = obtenirId(idVente);
@@ -198,32 +307,38 @@ public class VenteServiceImpl implements VenteService {
 
         return venteMapper.toDto(venteRepository.save(venteMapper.toEntity(venteDto)));
     }
+     */
 
     @Override
+    @Transactional
     public VenteDto modifierProduit(Long idVente, Long idLigVente, Long idProd) {
         checkIdVente(idVente);
         checkLigneVente(idLigVente);
         checkIdProduit(idProd);
+
         VenteDto venteDto = checkStatusVente(idVente);
 
-        Optional<LigneVente> opLigVente = ligneVenteRepository.findById(idLigVente);
-        if(opLigVente.isEmpty()) {
-            throw new InvalidOperationException("Aucune ligne de vente n'a été trouvé l'ID " +idLigVente , ErrorCodes.VENTE_NON_MODIFIABLE);
-        }
-        Optional<Produits> opProd = produitsRepository.findById(idProd);
-        if(opProd.isEmpty()){
-            log.error("Aucun produit n'a été trouvé avec cet ID");
-            throw new EntityNotFoundException("Aucun produit avec l'id " + idProd + " n'est trouvé dans notre système", ErrorCodes.PRODUCT_NOT_FOUND);
-        }
+        LigneVente ligneVente = ligneVenteRepository.findById(idLigVente)
+                .orElseThrow(() -> new InvalidOperationException(
+                        "Aucune ligne de vente trouvée avec l'ID " + idLigVente,
+                        ErrorCodes.VENTE_NON_MODIFIABLE
+                ));
 
-        List<String> errors = ProduitsValidator.validation(produitsMapper.toDto(opProd.get()));
-        if (!errors.isEmpty()){
+        Produits produit = produitsRepository.findById(idProd)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Aucun produit avec l'id " + idProd + " trouvé",
+                        ErrorCodes.PRODUCT_NOT_FOUND
+                ));
+
+        List<String> errors = ProduitsValidator.validation(produitsMapper.toDto(produit));
+        if (!errors.isEmpty()) {
             throw new InvalidEntity("Le produit est invalide", ErrorCodes.INVALID_PRODUCT, errors);
         }
 
-        LigneVenteDto lineVenteSaved = ligneVenteMapper.toDto(opLigVente.get());
-        lineVenteSaved.setProduitsDto(produitsMapper.toDto(opProd.get()));
-        ligneVenteRepository.save(ligneVenteMapper.toEntity(lineVenteSaved));
+        // Modification directe de l'entité persistée
+        ligneVente.setProduits(produit);
+        ligneVenteRepository.save(ligneVente);
+
         return venteDto;
     }
 
@@ -238,6 +353,7 @@ public class VenteServiceImpl implements VenteService {
             throw new InvalidOperationException("Aucune ligne de vente n'a été trouvé l'ID " +idLigVente , ErrorCodes.VENTE_NON_MODIFIABLE);
         }
             ligneVenteRepository.deleteById(idLigVente);
+        venteDto.setLigneVenteDtos(ligneVenteRepository.findAllByVenteId(idVente).stream().map(ligneVenteMapper::toDto).collect(Collectors.toSet()));
         return venteDto;
     }
 
@@ -266,18 +382,15 @@ public class VenteServiceImpl implements VenteService {
 
     @Override
     public void venteProduit(Long id, int quantite) {
-        Optional<Produits> opProd = produitsRepository.findById(id);
-        ProduitsDto opProdDto = produitsMapper.toDto(opProd.get());
+        ProduitsDto produitDto =  produitsRepository.findById(id).map(produitsMapper::toDto).orElseThrow(() -> new EntityNotFoundException(""));
 
-        Optional.of(opProdDto).orElseThrow(() -> new EntityNotFoundException(""));
-
-        if (opProdDto.getQuantite() < quantite) {
+        if (produitDto.getQuantite() < quantite) {
             log.error("La quantité de produits en stock est insuffisante");
-            throw new RuntimeException("Vous n'avez pas assez de produits pour effectuer ce vente. il vous reste " + opProdDto.getQuantite() + " en stock");
+            throw new RuntimeException("Vous n'avez pas assez de produits pour effectuer ce vente. il vous reste " + produitDto.getQuantite() + " en stock");
         }
 
-        opProdDto.setQuantite(opProdDto.getQuantite() - quantite);
-        produitsMapper.toDto(produitsRepository.save(produitsMapper.toEntity(opProdDto)));
+        produitDto.setQuantite(produitDto.getQuantite() - quantite);
+        produitsMapper.toDto(produitsRepository.save(produitsMapper.toEntity(produitDto)));
 
     }
 
@@ -307,9 +420,7 @@ public class VenteServiceImpl implements VenteService {
             log.error("L'ID de la ligne de vente est null");
             throw new InvalidOperationException("Impossible de modifier une vente avec une ligne de vente nulle ", ErrorCodes.VENTE_NON_MODIFIABLE);
         }
-
     }
-
 
     private VenteDto checkStatusVente(Long idVente) {
         VenteDto venDto = obtenirId(idVente);
@@ -324,6 +435,7 @@ public class VenteServiceImpl implements VenteService {
         List<LigneVente> ligneVentes = ligneVenteRepository.findAllById(Collections.singleton(idVente));
         ligneVentes.forEach(ligne -> {
             StockageDto stockageDto = StockageDto.builder()
+                    .produitsDto(produitsMapper.toDto(ligne.getProduits()))
                     .sourceStock(SourceStock.Vente)
                     .typeStock(TypeStock.SORTIE)
                     .quantite(ligne.getQuantite())

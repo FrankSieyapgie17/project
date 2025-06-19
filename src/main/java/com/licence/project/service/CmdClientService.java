@@ -1,7 +1,7 @@
 package com.licence.project.service;
 
 import com.licence.project.dto.CmdClientDto;
-import com.licence.project.models.StatusCmd;
+import com.licence.project.models.enumeration.StatusCmd;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

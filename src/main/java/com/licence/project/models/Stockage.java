@@ -1,5 +1,7 @@
 package com.licence.project.models;
 
+import com.licence.project.models.enumeration.SourceStock;
+import com.licence.project.models.enumeration.TypeStock;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,7 +9,6 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Data

@@ -10,12 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-
 @RestController
 @RequiredArgsConstructor
 public class ProduitsController implements ProduitsApi {
 
-    private ProduitService produitsService;
+    private final ProduitService produitsService;
 
     @Override
     public ProduitsDto create(ProduitsDto produitsDto){
@@ -39,8 +38,8 @@ public class ProduitsController implements ProduitsApi {
         return this.produitsService.findProductByCode(code);
     }
     @Override
-    public void delete(Long id){
-        this.produitsService.supprimerProduct(id);
+    public String delete(Long id) {
+       return this.produitsService.supprimerProduct(id);
     }
 
     @Override

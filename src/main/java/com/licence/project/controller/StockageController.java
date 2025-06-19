@@ -14,7 +14,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 public class StockageController implements StockageApi {
-    private StockageService stockageService;
+    private final StockageService stockageService;
     @Override
     public List<StockageDto> stockageList() {
         return stockageService.stockageList();

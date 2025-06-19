@@ -13,18 +13,24 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 @RequestMapping(path = "fournisseurs")
 public interface FournisseurApi {
 
-    @GetMapping(path = "liste")
+    @GetMapping(path = "/liste")
     List<FournisseurDto> fournisseurList();
-    @GetMapping(path = "getEmail")
-    FournisseurDto findByEmail(String email);
-    @GetMapping(path = "getNom")
-    FournisseurDto findByNom(String nom);
+
+    @GetMapping(path = "/getEmail/{email}")
+    FournisseurDto findByEmail(@PathVariable String email);
+
+    @GetMapping(path = "/getNom/{nom}")
+    FournisseurDto findByNom(@PathVariable String nom);
+
     @PostMapping(path = "create")
     String creerFournisseur(@RequestBody FournisseurDto fournisseurDto);
+
     @PutMapping(path = "update")
     String updateFournisseur(@RequestBody FournisseurDto fournisseurDto);
+
     @DeleteMapping(path = "delete/{id}")
     void delete(@PathVariable Long  id);
+
     @GetMapping(path = "getId/{id}")
     FournisseurDto obtenirId(@PathVariable Long id);
 }

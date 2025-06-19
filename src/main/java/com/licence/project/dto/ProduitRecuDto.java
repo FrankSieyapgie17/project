@@ -13,5 +13,4 @@ public class ProduitRecuDto {
     private Integer quantite;
     private ProduitsDto produitsDto;
     private ReceptionDto receptionDto;
-
 }

@@ -11,4 +11,5 @@ public interface LigneVenteRepository extends JpaRepository<LigneVente, Long> {
 
     @Query("SELECT lv FROM LigneVente lv WHERE lv.vente.id = :venteId")
     List<LigneVente> findAllByVenteId(@Param("venteId") Long venteId);
+
 }

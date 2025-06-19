@@ -13,7 +13,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ClientController implements ClientApi {
 
-    private ClientService clientService;
+    private final ClientService clientService;
     @Override
     public List<ClientDto> clientList() {
         return clientService.clientList();
@@ -30,8 +30,8 @@ public class ClientController implements ClientApi {
     }
 
     @Override
-    public String creerClient(ClientDto clientDto, UtilisateurDto utilisateurDto) {
-        return clientService.creerClient(clientDto, utilisateurDto);
+    public String creerClient(ClientDto clientDto) {
+        return clientService.creerClient(clientDto);
     }
 
     @Override

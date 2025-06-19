@@ -4,6 +4,7 @@ import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.Exception.InvalidOperationException;
+import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.ChandePasswordDto;
 import com.licence.project.dto.RolesDto;
 import com.licence.project.dto.UtilisateurDto;
@@ -12,6 +13,7 @@ import com.licence.project.mapper.RolesMapper;
 import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.models.Utilisateur;
 import com.licence.project.repository.UtilisateurRepository;
+import com.licence.project.service.LogService;
 import com.licence.project.service.UtilisateurService;
 import com.licence.project.validator.UtilisateurValidator;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Service
 @RequiredArgsConstructor
 @Slf4j
 public class UtilisateurServiceImpl implements UtilisateurService {
@@ -34,11 +37,13 @@ public class UtilisateurServiceImpl implements UtilisateurService {
     private final UtilisateurValidator utilisateurValidator;
     private final RolesMapper rolesMapper;
     private final PasswordEncoder passwordEncoder;
+    private final ServiceUtils serviceUtils;
+    private final LogService logService;
 
     @Override
     public List<UtilisateurDto> utilisateurList() {
-        return this.utilisateurRepository.findAll()
-                .stream().map(this.utilisateurMapper::toDto)
+        return utilisateurRepository.findAll()
+                .stream().map(utilisateurMapper::toDto)
                 .collect(Collectors.toList());
     }
 
@@ -48,18 +53,39 @@ public class UtilisateurServiceImpl implements UtilisateurService {
             log.error("Utilisateur introuvable");
             return null;
         }
-        Optional<Utilisateur> opUtilisateur = this.utilisateurRepository.findById(id);
-        UtilisateurDto opUtilisateurDto = this.utilisateurMapper.toDto((opUtilisateur.get()));
-        return Optional.of(opUtilisateurDto).orElseThrow(() ->
+        return utilisateurRepository.findById(id).
+                map(utilisateurMapper::toDto)
+                .orElseThrow(() ->
                 new EntityNotFoundException("L'utilisateur dont l'ID est " + id + "est introuvable", ErrorCodes.UTILISATEUR_NOT_FOUND));
     }
 
     @Override
     public String update(UtilisateurDto utilisateurDto) {
-      if(utilisateurDto.getId() != null){
-        utilisateurMapper.toDto(this.utilisateurRepository.save(this.utilisateurMapper.toEntity(utilisateurDto)));
+        UtilisateurDto oldUtilisateurDto = findById(utilisateurDto.getId());
+        updateUser(oldUtilisateurDto);
+
+        return "Mise à jour effectuée avec succès";
+    }
+
+    private void updateUser(UtilisateurDto dto) {
+        if (dto == null || dto.getId() == null) {
+            throw new InvalidOperationException("Le DTO ou l'ID ne peut pas être null");
         }
-      return "Mise à jour effectuée avec succès";
+        Utilisateur user = utilisateurRepository.findById(dto.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Utilisateur non trouvé", ErrorCodes.UTILISATEUR_NOT_FOUND));
+
+      /*  if (dto.getEmail() == null || dto.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email invalide");
+        }
+
+       */
+
+        user.setEmail(dto.getEmail());
+        user.setTel(dto.getTel());
+        user.setNom(dto.getNom());
+        user.setLogin(dto.getLogin());
+
+        utilisateurRepository.save(user);
     }
 
     @Override
@@ -68,24 +94,25 @@ public class UtilisateurServiceImpl implements UtilisateurService {
             log.error("Utilisateur introuvable");
             return;
         }
-        this.utilisateurRepository.deleteById(id);
+        utilisateurRepository.deleteById(id);
     }
 
     @Override
     public UtilisateurDto creer(UtilisateurDto utilisateurDto) {
-        List<String> errors = this.utilisateurValidator.validation(utilisateurDto);
+        List<String> errors = UtilisateurValidator.validation(utilisateurDto);
         if (!errors.isEmpty()) {
             log.error("Informations de l'utilisateur invalid {}", utilisateurDto);
             throw new InvalidEntity("L'utiisateur n'est pas valide", ErrorCodes.INVALID_UTILISATEUR, errors);
         }
 
-        if(userAlreadyExist(utilisateurDto.getEmail())) {
+        if (userAlreadyExist(utilisateurDto.getEmail())) {
             throw new InvalidEntity("Cet email exite déjà dans la BD", ErrorCodes.UTILISATEUR_ALREADY_EXITS, errors);
         }
 
         utilisateurDto.setPassword(passwordEncoder.encode(utilisateurDto.getPassword()));
+        logService.logAction("Ajout d'un utilisateur","create","table utilisateur", utilisateurMapper.toDto(serviceUtils.currentUser()));
 
-        return this.utilisateurMapper.toDto(this.utilisateurRepository.save(this.utilisateurMapper.toEntity(utilisateurDto)));
+        return utilisateurMapper.toDto(utilisateurRepository.save(utilisateurMapper.toEntity(utilisateurDto)));
     }
 
 
@@ -100,55 +127,74 @@ public class UtilisateurServiceImpl implements UtilisateurService {
             log.error("Utilisateur introuvable");
             return null;
         }
-        Optional<Utilisateur> opUtilisateur = this.utilisateurRepository.findByNom(name);
-        UtilisateurDto opUtilisateurDto = this.utilisateurMapper.toDto(opUtilisateur.get());
+        Optional<Utilisateur> opUtilisateur = utilisateurRepository.findByNom(name);
+        UtilisateurDto opUtilisateurDto = utilisateurMapper.toDto(opUtilisateur.get());
         return Optional.of(opUtilisateurDto).orElseThrow(() ->
                 new EntityNotFoundException("L'utilisateur dont le nom est " + name + " est introuvable", ErrorCodes.UTILISATEUR_NOT_FOUND));
     }
 
     @Override
     public UtilisateurDto findByEmail(String email) {
+
         if (!StringUtils.hasLength(email)) {
             log.error("Utilisateur introuvable!");
             return null;
         }
-        Optional<Utilisateur> utilisateur = this.utilisateurRepository.findByEmail(email);
-        UtilisateurDto utilisateurDto = this.utilisateurMapper.toDto(utilisateur.get());
-        return Optional.of(utilisateurDto).orElseThrow(() -> new EntityNotFoundException("L'utilisateur dont l'eamil est" + email + " est introuvable", ErrorCodes.UTILISATEUR_NOT_FOUND));
+        return utilisateurRepository.findByEmail(email).map(utilisateurMapper::toDto).orElseThrow(
+                () -> new EntityNotFoundException("L'utilisateur dont l'eamil est" + email + " est introuvable", ErrorCodes.UTILISATEUR_NOT_FOUND)
+        );
     }
 
     @Override
-    public UtilisateurDto changeMdp(ChandePasswordDto dto) {
-
-        if(dto == null ){
-            log.warn("impossible de modifier le mot de passe avec un objet vide");
-            throw new InvalidOperationException("Aucune information n'a été fourni pour pouvoir modifier le de passe", ErrorCodes.UTILISATEUR_CHANGE_PASSWORD_NOT_VALID);
+    public UtilisateurDto findByLogin(String login) {
+        if (!StringUtils.hasLength(login)) {
+            log.error("Utilisateur introuvable!");
+            throw new  EntityNotFoundException("utilisateur introuvble", ErrorCodes.UTILISATEUR_NOT_FOUND);
         }
-
-        if(dto.getId() == null ){
-            log.warn("impossible de modifier le mot de passe avec un ID vide");
-            throw new InvalidOperationException("L'ID de l'utilisateur est null: Impossible modifier le de passe", ErrorCodes.UTILISATEUR_CHANGE_PASSWORD_NOT_VALID);
-        }
-
-        if(!StringUtils.hasLength(dto.getMotDePasse()) || !StringUtils.hasLength(dto.getConfirmMdp()) ){
-            log.warn("impossible de modifier le mot de passe avec un mot de passe ou une confirmation de mot de passe vide");
-            throw new InvalidOperationException("mot de passe utilisateur null: Impossible de modifier le de passe", ErrorCodes.UTILISATEUR_CHANGE_PASSWORD_NOT_VALID);
-        }
-
-        if(!dto.getMotDePasse().equals(dto.getConfirmMdp())){
-            log.warn("impossible de modifier le mot de passe avec deux mots de passe différents");
-            throw new InvalidOperationException("mots de passe utilisateur non conformes: Impossible de modifier le de passe", ErrorCodes.UTILISATEUR_CHANGE_PASSWORD_NOT_VALID);
-        }
-
-        Optional<Utilisateur> userOp = utilisateurRepository.findById(dto.getId());
-        if(userOp.isEmpty()) {
-            log.warn("Aucun utilisateur n'a été trouvé avec l'ID dans la BD" + dto.getId());
-            throw new EntityNotFoundException("Aucun utilisateur n'a été trouvé avec l'ID dans la BD" + dto.getId(), ErrorCodes.UTILISATEUR_NOT_FOUND);
-        }
-
-        Utilisateur user = userOp.get();
-        user.setPassword(dto.getMotDePasse() );
-        return utilisateurMapper.toDto(utilisateurRepository.save(user));
+        return utilisateurRepository.findByLogin(login).map(utilisateurMapper::toDto).orElseThrow(
+                () -> new EntityNotFoundException("L'utilisateur dont le login est" + login + " est introuvable dans notre système", ErrorCodes.UTILISATEUR_NOT_FOUND)
+        );
     }
+
+    @Override
+    public String resetPassword(String login) {
+        if(!StringUtils.hasLength(login)) {
+            throw new InvalidOperationException("Impossible de réinitialiser le mot de passe sans founir un login valide");
+        }
+        UtilisateurDto dto = findByLogin(login);
+        dto.setPassword(passwordEncoder.encode(dto.getPassword()));
+        utilisateurRepository.save(utilisateurMapper.toEntity(dto));
+        return "Votre mot de passe a été réinitialisé avec succès";
+    }
+
+    private void validateEntityChangePassword(ChandePasswordDto change) {
+        UtilisateurDto userDto = utilisateurMapper.toDto(serviceUtils.currentUser());
+        if (!passwordEncoder.matches(change.getOldPassword(), userDto.getPassword())) {
+            throw new InvalidOperationException("Impossible de modifier le mot de passe car votre ancien mot de passe n'est pas correct");
+        }
+    }
+
+
+    public String changePassword(ChandePasswordDto bean) {
+        List<String> errors = utilisateurValidator.changePasswordValidator(bean);
+        if (!errors.isEmpty()) {
+            log.error("ChandePasswordDto invalide, {}", bean);
+            throw new InvalidEntity("Les éléments pour le changement du mot de passe ne sont pas valides", ErrorCodes.UTILISATEUR_CHANGE_PASSWORD_NOT_VALID ,errors);
+        }
+        validateEntityChangePassword(bean);
+        UtilisateurDto userDto = findByEmail(bean.getEmail());
+        userDto.setPassword(passwordEncoder.encode(bean.getMotDePasse()));
+        utilisateurMapper.toDto(utilisateurRepository.save(utilisateurMapper.toEntity(userDto)));
+        return "Votre mot de passe a été changé avec succès";
+    }
+
+    @Override
+    public UtilisateurDto getCurrentUser() {
+        return utilisateurMapper.toDto(serviceUtils.currentUser());
+    }
+
+
+
+
 
 }

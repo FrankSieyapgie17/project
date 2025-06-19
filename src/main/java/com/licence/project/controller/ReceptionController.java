@@ -1,6 +1,7 @@
 package com.licence.project.controller;
 
 import com.licence.project.controller.Api.ReceptionApi;
+import com.licence.project.dto.ProduitRecuDto;
 import com.licence.project.dto.ReceptionDto;
 import com.licence.project.service.ReceptionService;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReceptionController implements ReceptionApi {
 
-    private ReceptionService receptionService;
+    private final ReceptionService receptionService;
     @Override
     public List<ReceptionDto> receptionList() {
         return this.receptionService.receptionList();
@@ -29,7 +30,22 @@ public class ReceptionController implements ReceptionApi {
     }
 
     @Override
-    public ReceptionDto obtenirId(Long id) {
+    public ReceptionDto getById(Long id) {
         return this.receptionService.obtenirId(id);
+    }
+
+    @Override
+    public ReceptionDto addProdToReception(Long idRecep, ProduitRecuDto produitRecuDto) {
+        return receptionService.addProdToReception(idRecep,produitRecuDto);
+    }
+
+    @Override
+    public String removeProdToReception(Long idRecep, Long prodId) {
+        return receptionService.removeProdToReception(idRecep,prodId);
+    }
+
+    @Override
+    public ReceptionDto updateQtProdToRecep(Long idRecep, Long ProdId, Integer newQte) {
+        return receptionService.updateQtProdToRecep(idRecep,ProdId,newQte);
     }
 }

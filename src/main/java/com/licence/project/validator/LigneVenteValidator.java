@@ -14,7 +14,7 @@ public class LigneVenteValidator {
         List<String> errors = new ArrayList<>();
         if(ligneVenteDto == null){
 
-            errors.add("Veuillez enregistrer le prix de vente de ce produit");
+            errors.add("Veuillez enregistrer le prix unitaire de ce produit");
             errors.add("Veuillez renseigner la quantité de produit désirée ");
             errors.add("Veuillez Renseigner le produit de cette ligne de vente");
 
@@ -24,8 +24,8 @@ public class LigneVenteValidator {
             errors.add("Veuillez renseigner la quantité de produit désirée ");
         }
 
-        if(ligneVenteDto.getPrixVente() == null){
-            errors.add("Veuillez enregistrer le prix de vente de ce produit");
+        if(ligneVenteDto.getPrixUnitaire() == null){
+            errors.add("Veuillez enregistrer le prix unitaire de ce produit");
         }
         if(ligneVenteDto.getProduitsDto() == null) {
             errors.add("Veuillez Renseigner le produit de cette ligne de vente");

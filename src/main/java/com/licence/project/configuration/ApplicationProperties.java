@@ -3,14 +3,12 @@ package com.licence.project.configuration;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
-@Component
 @Getter
 @Setter
 @ConfigurationProperties(prefix = "application", ignoreUnknownFields = false)
 
-public class ApplicationPropertie {
+public class ApplicationProperties {
 
     private final Upload upload = new Upload();
     private final Security security = new Security();

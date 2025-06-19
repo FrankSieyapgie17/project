@@ -1,4 +1,4 @@
-package com.licence.project.models;
+package com.licence.project.models.enumeration;
 
 public enum TypeStock {
     ENTREE,

@@ -9,8 +9,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.util.Set;
-
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -26,9 +24,12 @@ public class LigneVente {
 
     @Column(name = "Qte_Cmdée")
     private Integer quantite;
-    @NotEmpty
+
     @Column(name = "prix_achat")
-    private Integer prixAchat;
+    private Integer prixUnitaire;
+
+    @Column(name = "total_ligneVente")
+    private Integer total;
 
     @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "produit_id")

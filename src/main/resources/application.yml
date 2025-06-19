@@ -1,8 +1,4 @@
 spring:
-  ai:
-    ollama:
-      chat:
-        model: deepseek-r1:14b
   config:
     use-legacy-processing: true
   profile:

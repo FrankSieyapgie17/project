@@ -12,17 +12,22 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-@Api("authentification")
+import static com.licence.project.Utils.Constance.APP_ROOT;
+
+@Api(APP_ROOT + "/auth")
+@RequestMapping(APP_ROOT + "/auth")
 public interface AuthenticationApi {
 
-    @PostMapping(path = "/authenticate/loginetpassword", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    AuthentificationResponse authenticate(@RequestBody AuthentificationRequest request);
+    @PostMapping(path = "/loginEtpassword", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    AuthentificationResponse authenticationByLoginAndPassword(@RequestBody AuthentificationRequest request);
 
 
-    @GetMapping(path ="/auth/currentUser", produces = MediaType.APPLICATION_JSON_VALUE)
-    UtilisateurDto currentUser();
+    @GetMapping(path ="/user/getCurrentUser", produces = MediaType.APPLICATION_JSON_VALUE)
+    UtilisateurDto getCurrentUser();
 
     @GetMapping(path = "/logout")
     void logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication);
+
 }

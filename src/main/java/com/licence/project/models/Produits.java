@@ -28,30 +28,40 @@ public class Produits {
 
     @Column(name = "produits_id")
     private Long id;
+
     @Column(name = "nom_produit", nullable = false)
     private String nom;
+
     @Column(name = "code", nullable = false)
     private String code;
+
     @Column(name = "description")
     private String description;
+
     @Column(name = "marque")
     private String marque;
+
     @CreatedDate
     @Column(name = "date_creation")
     private LocalDateTime dateCreation;
+
     @LastModifiedDate
     @Column(name = "last_modification")
     private LocalDateTime dateDernierMod;
+
     @Column(name = "prix_achat", nullable = false)
     private int prixAchat;
+
     @Column(name = "prix_unitaire", nullable = false)
     private Integer prixUnitaire;
+
     @Column(name = "photo")
     private String photo;
+
     @Column(name = "Seuil_stock")
     private Integer quantite;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "categorie_id")
     private  Categorie categorie;
 

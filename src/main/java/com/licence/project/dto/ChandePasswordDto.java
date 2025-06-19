@@ -7,7 +7,6 @@ import lombok.Data;
 @Data
 public class ChandePasswordDto {
 
-    private Long id;
     private String email;
     private String oldPassword;
     private String motDePasse;

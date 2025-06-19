@@ -1,7 +1,6 @@
 package com.licence.project.service.impl;
 
 import com.licence.project.Exception.EntityNotFoundException;
-import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.dto.ProduitRecuDto;
 import com.licence.project.mapper.ProduitRecuMapper;
 import com.licence.project.models.ProduitsRecu;
@@ -13,9 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 
 @Slf4j
@@ -25,7 +22,7 @@ public class ProduitsRecuServiceImpl implements ProduitsRecuService {
         private final ProduitsRecuRepository produitsRecuRepository;
         private final ProduitRecuMapper produitRecuMapper;
         private final ProduitRecuValidator produitRecuValidator;
-        private StockageService stockageService;
+        private final  StockageService stockageService;
 
 
     public void receptionProduits(Long prodId, int add) {

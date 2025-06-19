@@ -3,11 +3,14 @@ package com.licence.project.service.impl;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.FournisseurDto;
 import com.licence.project.mapper.FournisseurMapper;
+import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.models.Fournisseur;
 import com.licence.project.repository.FournisseurRepository;
 import com.licence.project.service.FournisseurService;
+import com.licence.project.service.LogService;
 import com.licence.project.validator.FournisseurValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,13 +21,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Service
 @RequiredArgsConstructor
 @Slf4j
 public class FournisseurServiceImpl implements FournisseurService {
 
     private final FournisseurRepository fournisseurRepository;
     private final FournisseurMapper fournisseurMapper;
-    private final FournisseurValidator fournisseurValidator;
+    private final ServiceUtils serviceUtils;
+    private final UtilisateurMapper utilisateurMapper;
+    private final LogService logService;
 
     @Override
     public List<FournisseurDto> fournisseurList() {
@@ -39,10 +45,9 @@ public class FournisseurServiceImpl implements FournisseurService {
             log.error("Email introuvble");
             return null;
         }
-        Optional<Fournisseur> opFournisseur = fournisseurRepository.findFournisseurByEmail(email);
-        FournisseurDto opFournisseurDto = fournisseurMapper.toDto(opFournisseur.get());
-        return Optional.of(opFournisseurDto).
-                orElseThrow(()-> new EntityNotFoundException("le fournisseur dont l'email est  " + email + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+
+        return fournisseurRepository.findFournisseurByEmail(email).map(fournisseurMapper::toDto)
+                .orElseThrow(()-> new EntityNotFoundException("le fournisseur dont l'email est  " + email + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
     }
 
     @Override
@@ -51,22 +56,19 @@ public class FournisseurServiceImpl implements FournisseurService {
             log.error("Fournisseur introuvble");
             return null;
         }
-        Optional<Fournisseur> opFournisseur = fournisseurRepository.findFournisseurByNomFour(nom);
-        FournisseurDto opFournisseurDto = fournisseurMapper.toDto(opFournisseur.get());
-        return Optional.of(opFournisseurDto).
-                orElseThrow(()->
-                        new EntityNotFoundException("le client dont le nom est " + nom + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+        return fournisseurRepository.findFournisseurByNomFour(nom).map(fournisseurMapper::toDto).orElseThrow(()->
+                new EntityNotFoundException("le client dont le nom est " + nom + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
     }
 
     @Override
     public String creerFournisseur(FournisseurDto fournisseurDto) {
-        List<String> errors = fournisseurValidator.validation(fournisseurDto);
+        List<String> errors = FournisseurValidator.validation(fournisseurDto);
         if(!errors.isEmpty()){
             log.error("Invalid Client {}", fournisseurDto);
             throw new InvalidEntity("Les informations de ce fournisseur ne sont pas valides", ErrorCodes.INVALID_FOURNISSEUR, errors);
         }
-
         fournisseurMapper.toDto(fournisseurRepository.save(fournisseurMapper.toEntity(fournisseurDto)));
+       // logService.logAction("la création d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
         return "Utilisateur créé avec succès";
     }
 

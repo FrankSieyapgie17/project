@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
@@ -24,22 +25,32 @@ public class Utilisateur {
 
     @Column(name = "utilisateurId")
     private Long id;
+
     @Column(name = "nom")
     private String nom;
-    @Column(name = "login")
+
+    @Column(name = "login", nullable = false, length = 50)
     private String login;
+
     @Email
-    @Column(name = "email", unique = true)
+    @Column(name = "email", unique = true, nullable = false, length = 50)
     private String email;
-    @Column(name = "password")
+
+    @Column(name = "password", nullable = false)
     private String password;
+
     @Column(name = "téléphone")
     private String tel;
+
     @CreatedDate
-    @Column(name = "date")
+    @Column(name = "create_date")
     private LocalDateTime dateCreationUtil;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @LastModifiedDate
+    @Column(name = "date_date")
+    private LocalDateTime updateDate;
+
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "roles_utilisateur",
             joinColumns = {
@@ -48,4 +59,12 @@ public class Utilisateur {
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     private Set<Roles> roles;
+
+    @Override
+    public String toString() {
+        return "Roles{" +
+                "id=" + id +
+                ", utilisateurs=" + password +  // ← appel toString() sur Utilisateur
+                '}';
+    }
 }

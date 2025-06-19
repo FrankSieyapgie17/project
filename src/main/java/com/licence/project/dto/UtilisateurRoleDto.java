@@ -1,14 +1,18 @@
 package com.licence.project.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Set;
 
-@Builder
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class UtilisateurRoleDto {
 
-    UtilisateurDto utilisateurDto;
-    Set<RolesDto> roles;
+    private UtilisateurDto utilisateurDto;
+    private Set<RolesDto> roles;
 }

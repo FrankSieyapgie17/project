@@ -1,6 +1,6 @@
 package com.licence.project.Utils;
 
-import com.licence.project.models.auth.ExtendedUser;
+import com.licence.project.dto.UtilisateurDto;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -41,8 +41,9 @@ public class JwtUtils {
             return claimsResolver.apply(claims);
         }
 
-    private Claims extractAllClaims(String token) {
-        return Jwts
+    private Claims extractAllClaims(String authHeader) {
+        System.out.println(authHeader);
+        String token = authHeader.replaceFirst("^Bearer\\s+", "").trim();        return Jwts
                 .parserBuilder()
                 .setSigningKey(secret_key)
                 .build()
@@ -55,31 +56,30 @@ public class JwtUtils {
     }
 
     public String generateRefreshToken(
-            ExtendedUser userDetails
+            UtilisateurDto userDetails
     ) {
         return createToken(new HashMap<>(), userDetails, refreshExpiration);
     }
 
-    public String generateToken(ExtendedUser userDetails) {
+    public String generateToken(UtilisateurDto userDetails) {
         Map<String, Object> claims = new HashMap<>();
         return createToken(claims, userDetails, jwtExpiration);
     }
 
-    private String createToken(Map<String, Object> claims, ExtendedUser userDetails, long expiration) {
+    private String createToken(Map<String, Object> claims, UtilisateurDto userDetails, long expiration) {
         return Jwts.builder()
                 .setClaims(claims).
-                setSubject(userDetails.getUsername()).
+                setSubject(userDetails.getLogin()).
                 setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(SignatureAlgorithm.HS256, secret_key)
                 .compact();
     }
 
-    public  Boolean isTokenValid(String token, UserDetails userDetails) {
+    public  Boolean validateToken(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
         return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
     }
-
 
     private Key getSignInKey() {
         byte[] keyBytes = Decoders.BASE64.decode(secret_key);

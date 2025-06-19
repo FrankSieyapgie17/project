@@ -1,8 +1,7 @@
 package com.licence.project.controller.Api;
 
 import com.licence.project.dto.CmdClientDto;
-import com.licence.project.models.CmdClient;
-import com.licence.project.models.StatusCmd;
+import com.licence.project.models.enumeration.StatusCmd;
 import io.swagger.annotations.Api;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;

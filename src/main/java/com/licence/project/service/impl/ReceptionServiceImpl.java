@@ -5,11 +5,19 @@ import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.Exception.InvalidOperationException;
 import com.licence.project.dto.ProduitRecuDto;
+import com.licence.project.dto.ProduitsDto;
 import com.licence.project.dto.ReceptionDto;
 import com.licence.project.dto.StockageDto;
+import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.ProduitsRecuMapper;
 import com.licence.project.mapper.ReceptionMapper;
-import com.licence.project.models.*;
+import com.licence.project.models.Fournisseur;
+import com.licence.project.models.Produits;
+import com.licence.project.models.ProduitsRecu;
+import com.licence.project.models.Reception;
+import com.licence.project.models.enumeration.SourceStock;
+import com.licence.project.models.enumeration.TypeStock;
+import com.licence.project.repository.FournisseurRepository;
 import com.licence.project.repository.ProduitsRecuRepository;
 import com.licence.project.repository.ProduitsRepository;
 import com.licence.project.repository.ReceptionRepository;
@@ -20,13 +28,17 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Transactional
 @Slf4j
+@Service
 @RequiredArgsConstructor
 public class ReceptionServiceImpl implements ReceptionService {
 
@@ -34,9 +46,10 @@ public class ReceptionServiceImpl implements ReceptionService {
     private final ReceptionMapper receptionMapper;
     private final ProduitsRecuRepository produitsRecuRepository;
     private final ProduitsRepository produitsRepository;
-    private ReceptionValidator receptionValidator;
     private final ProduitsRecuMapper produitsRecuMapper;
-    private StockageService stockageService;
+    private final StockageService stockageService;
+    private final FournisseurRepository fournisseurRepository;
+    private final ProduitsMapper produitsMapper;
 
     @Override
     public List<ReceptionDto> receptionList() {
@@ -56,25 +69,62 @@ public class ReceptionServiceImpl implements ReceptionService {
 
     @Override
     public ReceptionDto creer(ReceptionDto receptionDto) {
-
-        List<String> errors = this.receptionValidator.validation(receptionDto);
+        // Validation des données
+        List<String> errors = ReceptionValidator.validation(receptionDto);
         if (!errors.isEmpty()) {
             log.error("Reception invalide {} ", receptionDto);
-            throw new InvalidEntity("Cetter reception est invalide", ErrorCodes.INVALID_RECEPTION, errors);
+            throw new InvalidEntity("Cette reception est invalide", ErrorCodes.INVALID_RECEPTION, errors);
         }
-          Reception savedReception =  receptionRepository.save(receptionMapper.toEntity(receptionDto));
 
+        // Sauvegarde de la réception sans le fournisseur pour éviter les problèmes de cascade
+        Reception savedReception = receptionRepository.save(receptionMapper.toEntity(receptionDto));
 
+        // Récupération et association avec le fournisseur
+        Fournisseur fournisseur = fournisseurRepository.findById(receptionDto.getFournisseurDto().getId())
+                .orElseThrow(() -> new EntityNotFoundException("Fournisseur non trouvé !", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+        savedReception.setFournisseur(fournisseur);
 
+        // Re-sauvegarde de la réception avec le fournisseur lié
+        savedReception = receptionRepository.save(savedReception);
+
+        // Liste pour les ProduitRecuDto à retourner
+        Set<ProduitRecuDto> savedProduitRecuDtos = new HashSet<>();
+
+        // Sauvegarde des ProduitsRecu et construction des DTO
         for (ProduitRecuDto produitRecuDto : receptionDto.getProduitRecuDtos()) {
             ProduitsRecu produitRecu = produitsRecuMapper.toEntity(produitRecuDto);
             produitRecu.setReception(savedReception);
-            produitsRecuRepository.save(produitRecu);
+
+            // Charger le produit depuis la base à partir de l'ID fourni dans le DTO
+            Produits produit = produitsRepository.findById(produitRecuDto.getProduitsDto().getId())
+                    .orElseThrow(() -> new EntityNotFoundException("Produit non trouvé"));
+            produitRecu.setProduits(produit);
+
+            // Sauvegarde du produit reçu
+            ProduitsRecu savedProduitRecu = produitsRecuRepository.save(produitRecu);
+
+            // Création du DTO à retourner
+            ProduitRecuDto savedDto = produitsRecuMapper.toDto(savedProduitRecu);
+
+            // Forcer l'ajout de l'ID du produit dans le DTO (au cas où le mapper ne le fait pas)
+            ProduitsDto produitsDto = new ProduitsDto();
+            produitsDto.setId(produit.getId());
+            savedDto.setProduitsDto(produitsDto);
+
+            savedProduitRecuDtos.add(savedDto);
         }
-        ReceptionDto save = receptionMapper.toDto(savedReception);
-        updateStockage(receptionDto.getId());
-        return save;
+        // Construction du ReceptionDto final à retourner
+        ReceptionDto savedDto = receptionMapper.toDto(savedReception);
+        savedDto.setProduitRecuDtos(savedProduitRecuDtos);
+        savedDto.setFournisseurDto(receptionDto.getFournisseurDto());
+
+        // Mise à jour du stockage
+        updateStockage(savedDto.getId());
+
+        return savedDto;
     }
+
+
 
     @Override
     public ReceptionDto addProdToReception(Long idRecep, ProduitRecuDto produitRecuDto) {
@@ -83,10 +133,7 @@ public class ReceptionServiceImpl implements ReceptionService {
 
 
         // Vérifier si le produit existe déjà dans cette réception
-        boolean produitDejaPresent = reception.getProduitRecuDtos().stream()
-                .anyMatch(pr -> pr.getProduitsDto().getId().equals(produitRecuDto.getProduitsDto().getId()));
-
-        if (produitDejaPresent) {
+        if (produitsRecuRepository.existsByReceptionAndProduit(idRecep, produitRecuDto.getProduitsDto().getId())) {
             throw new InvalidOperationException("Ce produit est déjà présent dans cette réception");
         }
 
@@ -101,11 +148,10 @@ public class ReceptionServiceImpl implements ReceptionService {
         nouveauProduitRecu.setDateRecep(produitRecuDto.getDateRecep() != null ?
                 produitRecuDto.getDateRecep() : LocalDateTime.now());
         nouveauProduitRecu.setReception(receptionMapper.toEntity(reception));
-
-        // Sauvegarder le produit reçu
         produitsRecuRepository.save(nouveauProduitRecu);
 
         //Je dois Mettre à jour le stock du produit
+        updateStockagePourProduitAjoute(nouveauProduitRecu);
 
         return reception;
     }
@@ -122,29 +168,30 @@ public class ReceptionServiceImpl implements ReceptionService {
               throw new InvalidOperationException("Impossible de supprimer un produit dont l'ID est null " + prodId, ErrorCodes.PRODUCT_NOT_FOUND);
           }
 
-          Optional<Reception> opReception = receptionRepository.findById(idRecep);
-          if(!opReception.isPresent()) {
-              log.error("Reception Introuvable");
-              throw new EntityNotFoundException("La reception dont l'ID est " + idRecep + " est introuvable", ErrorCodes.RECEPTION_NOT_FOUND);
-          }
-          Reception reception = opReception.get();
+        Reception reception = receptionRepository.findById(idRecep)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "La réception dont l'ID est " + idRecep + " est introuvable",
+                        ErrorCodes.RECEPTION_NOT_FOUND
+                ));
 
-          Optional<Produits> opProd = produitsRepository.findById(prodId);
-            if(!opProd.isPresent()) {
-                log.error("Produit introuvable");
-                throw new EntityNotFoundException("Le Produit dont l'ID est " + idRecep + " est introuvable", ErrorCodes.RECEPTION_NON_MODIFIABLE);
-            }
-            Produits produits = opProd.get();
+        Produits produit = produitsRepository.findById(prodId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Le produit dont l'ID est " + prodId + " est introuvable",
+                        ErrorCodes.PRODUCT_NOT_FOUND
+                ));
+        ProduitsRecu produitsRecu = produitsRecuRepository.findByProduitsAndReception(produit, reception)
+                .orElseThrow(() -> new InvalidOperationException(
+                        "Ce produit n'est pas lié à cette réception",
+                        ErrorCodes.RECEPTION_NON_MODIFIABLE
+                ));
+        StockageDto correction = new StockageDto();
+        correction.setProduitsDto(produitsMapper.toDto(produit));
+        correction.setQuantite(produitsRecu.getQuantite());
+        stockageService.movCorrection(correction);
 
-          Optional<ProduitsRecu> produitsRecuOp = produitsRecuRepository.findByProduitsAndReception(produits, reception);
-          if(!produitsRecuOp.isPresent()) {
-              log.error("Impossible de supprimer ce produit");
-          }
-          ProduitsRecu produitsRecu = produitsRecuOp.get();
+        produitsRecuRepository.delete(produitsRecu);
 
-          produitsRecuRepository.delete(produitsRecu);
-
-          return "supression effectuée avec succès";
+        return "supression effectuée avec succès";
     }
 
     @Override
@@ -176,9 +223,21 @@ public class ReceptionServiceImpl implements ReceptionService {
                throw new EntityNotFoundException("Aucun produit n'a été trouvée avec l'ID " + produitRecu.getProduits().getId(), ErrorCodes.PRODUCT_NOT_FOUND);
            }
 
-            Produits prod = pr.get();
+        int oldQuantity = produitRecu.getQuantite();
+        int difference = newQte - oldQuantity;
+        Produits prod = pr.get();
             prod.setQuantite(newQte);
             produitsRepository.save(prod);
+
+            // stock pas encore mis à jour apres la modification de la quantité d'un produit
+        StockageDto correction = new StockageDto();
+        correction.setProduitsDto(produitsMapper.toDto(produitRecu.getProduits()));
+        correction.setQuantite(difference);
+        if (difference > 0) {
+            stockageService.addCorrection(correction); // Entrée
+        } else if (difference < 0) {
+            stockageService.movCorrection(correction); // Sortie (corriger movCorrection si non implémentée)
+        }
         return receptionMapper.toDto(receptionRepository.save(reception));
     }
 
@@ -189,39 +248,33 @@ public class ReceptionServiceImpl implements ReceptionService {
             log.error("Reception introuvable");
             return null;
         }
-        Optional<Reception> opRecpt = this.receptionRepository.findById(id);
-        ReceptionDto opReceptBD = this.receptionMapper.toDto(opRecpt.get());
-        return Optional.of(opReceptBD).orElseThrow(() ->
+        return receptionRepository.findById(id).map(receptionMapper::toDto).orElseThrow(() ->
                 new EntityNotFoundException("La reception dont l'id est" + id + "est introuvable", ErrorCodes.RECEPTION_NOT_FOUND));
-    }
+      }
 
     private void updateStockage(Long idRecept) {
-
         List<ProduitsRecu> prodRecu = produitsRecuRepository.findAllPrduitsById(idRecept);
         prodRecu.forEach(prod -> {
             StockageDto stockageDto = StockageDto.builder()
+                    .produitsDto(produitsMapper.toDto(prod.getProduits()))
                     .sourceStock(SourceStock.Fournisseur)
                     .typeStock(TypeStock.ENTREE)
                     .quantite(prod.getQuantite())
                     .lastStockageDate(prod.getProduits().getDateDernierMod())
                     .build();
-
-            stockageService.removStock(stockageDto);
+            stockageService.addStock(stockageDto);
         });
     }
 
-    /*
-    ProduitRecu produitASupprimer = reception.getProduitRecus().stream()
-                    .filter(pr -> pr.getProduit().getId().equals(produitId))
-                    .findFirst()
-                    .orElseThrow(() -> new EntityNotFoundException("Produit non trouvé dans cette réception"));
+    private void updateStockagePourProduitAjoute(ProduitsRecu produitRecu) {
+        StockageDto stockageDto = StockageDto.builder()
+                .produitsDto(produitsMapper.toDto(produitRecu.getProduits()))
+                .sourceStock(SourceStock.Fournisseur)
+                .typeStock(TypeStock.ENTREE)
+                .quantite(produitRecu.getQuantite())
+                .lastStockageDate(LocalDateTime.now())
+                .build();
 
-                    // Restaurer le stock du produit (soustraire la quantité reçue)
-            Produits produit = produitASupprimer.getProduit();
-            produit.setQuantite(produit.getQuantite() - produitASupprimer.getQuantite());
-            produitsRepository.save(produit);
-
-     */
-
-
+        stockageService.addStock(stockageDto);
+    }
 }

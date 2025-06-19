@@ -21,19 +21,19 @@ public interface ProduitsApi {
     ProduitsDto create(@RequestBody ProduitsDto produitsDto);
 
     @PutMapping(path = "update")
-    public String update(@RequestBody ProduitsDto produitsDto);
+    String update(@RequestBody ProduitsDto produitsDto);
 
     @GetMapping(path = "liste")
-    public List<ProduitsDto> findAll();
+    List<ProduitsDto> findAll();
 
     @GetMapping(path = "lire/{id}")
-    public ProduitsDto findProduitById(@PathVariable Long id);
+    ProduitsDto findProduitById(@PathVariable Long id);
 
-    @GetMapping(path = "code")
-    public ProduitsDto findByCode(String code) ;
+    @GetMapping(path = "getCode/{code}")
+    ProduitsDto findByCode(@PathVariable String code) ;
 
     @DeleteMapping(path = "delete/{id}")
-    public void delete(@PathVariable Long id);
+    String delete(@PathVariable Long id);
 
     @GetMapping(path = "listeVente/{idProd}")
     List<VenteDto> historiqueVente(@PathVariable Long idProd);

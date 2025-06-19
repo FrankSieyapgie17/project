@@ -9,8 +9,8 @@ import lombok.Data;
 public class LigneVenteDto {
 
     private Long id;
-
     private Integer quantite;
-    private Integer prixVente;
+    private Integer prixUnitaire;
+    private Integer total;
     private ProduitsDto produitsDto;
 }

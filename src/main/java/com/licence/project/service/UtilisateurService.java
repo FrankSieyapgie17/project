@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
+
 public interface UtilisateurService {
 
     List<UtilisateurDto> utilisateurList();
@@ -16,6 +16,11 @@ public interface UtilisateurService {
     UtilisateurDto creer(UtilisateurDto utilisateurDto);
     UtilisateurDto findByNom(String name);
     UtilisateurDto findByEmail(String email);
-    UtilisateurDto changeMdp(ChandePasswordDto dto);
+    UtilisateurDto findByLogin(String login);
+   // UtilisateurDto changeMdp(ChandePasswordDto dto);
+    String changePassword(ChandePasswordDto bean);
+    String resetPassword(String login);
+    UtilisateurDto getCurrentUser();
+
 
 }

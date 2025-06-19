@@ -16,32 +16,47 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 @RequestMapping(path = "utilisateurs")
 public interface UtilisateurApi {
 
-    @GetMapping(path = "liste")
+    @GetMapping(path = "/liste")
     List<UtilisateurDto> utilisateurList();
 
-    @GetMapping(path = "getId/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/getId/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurDto findById(@PathVariable Long id);
 
-    @PutMapping(path = "update")
+    @PatchMapping(path = "/update")
     String update(@RequestBody UtilisateurDto utilisateurDto);
 
-    @DeleteMapping(path = "delete/{id}")
+    @DeleteMapping(path = "/delete/{id}")
     void delete(@PathVariable Long id);
 
-    @PostMapping(path = "create")
+    @PostMapping(path = "/create")
     UtilisateurDto creer(@RequestBody UtilisateurDto utilisateurDto);
 
     @GetMapping(path = "getName/{name}", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurDto findByNom(@PathVariable String name);
 
-    @GetMapping(path = "getEmail/{email}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/getEmail/{email}", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurDto findByEmail(@PathVariable String email);
 
-    @PostMapping(path = "addRolesUser")
+    @PostMapping(path = "/addRolesUser")
     String ajoutRoleUtilisateur(@RequestBody UtilisateurRoleDto utilisateurRoleDto);
 
-    @PostMapping(path = "update/password")
-    UtilisateurDto modifierModDePasse(@RequestBody ChandePasswordDto chandePasswordDto);
+    @DeleteMapping(path = "/deleteRoleToUser/{idUser}/{idRole}")
+    String deleteRolesUser(@PathVariable Long idUser,@PathVariable Long idRole);
+
+    @PostMapping(path = "/changePassword")
+    String modifierModDePasse(@RequestBody ChandePasswordDto chandePasswordDto);
+
+    @GetMapping(path = "/resetPassword/{login}", produces = MediaType.APPLICATION_JSON_VALUE)
+    String resetPassword(@PathVariable String login);
+
+    @GetMapping(path = "/findByLogin/{login}", produces = MediaType.APPLICATION_JSON_VALUE)
+    UtilisateurDto findByLogin(@PathVariable String login);
+
+    @GetMapping(path = "/getCurrentUser", produces = MediaType.APPLICATION_JSON_VALUE)
+    UtilisateurDto getCurrentUser();
+
+    @GetMapping(path = "/listRoleToUser/{idUser}", produces = MediaType.APPLICATION_JSON_VALUE)
+    UtilisateurRoleDto listRoleToUser(@PathVariable Long idUser);
 
 
 }

@@ -13,4 +13,5 @@ public class CategorieDto {
     private String nomCat;
     private String description;
     private LocalDateTime dateCreation;
+    private String agent;
 }

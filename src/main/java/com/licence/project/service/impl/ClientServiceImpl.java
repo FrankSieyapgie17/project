@@ -3,10 +3,12 @@ package com.licence.project.service.impl;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.ClientDto;
 import com.licence.project.dto.LogDto;
 import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.mapper.ClientMapper;
+import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.models.Client;
 import com.licence.project.models.Log;
 import com.licence.project.repository.ClientRepository;
@@ -22,15 +24,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-
+@Service
 @Slf4j
 @RequiredArgsConstructor
 public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
     private final ClientMapper clientMapper;
-    private LogService logService;
-    private final ClientValidator clientValidator;
+    private final LogService logService;
+    private final ServiceUtils serviceUtils;
+    private final UtilisateurMapper utilisateurMapper;
 
     @Override
     public List<ClientDto> clientList() {
@@ -56,21 +59,21 @@ public class ClientServiceImpl implements ClientService {
             log.error("Nom introuvble");
             return null;
         }
-        return clientRepository.findClientByEmail(nom)
+        return clientRepository.findClientByNom(nom)
                 .map(clientMapper::toDto).orElseThrow(() ->
                         new EntityNotFoundException("le client dont le nom est " + nom + " est introuvable", ErrorCodes.CLIENT_NOT_FOUND));
     }
 
     @Override
-    public String creerClient(ClientDto clientDto, UtilisateurDto utilisateurDto) {
-        List<String> errors = clientValidator.validation(clientDto);
+    public String creerClient(ClientDto clientDto) {
+        List<String> errors = ClientValidator.validation(clientDto);
         if (!errors.isEmpty()) {
             log.error("Invalid Client {}", clientDto);
             throw new InvalidEntity("Les informations de ce client ne sont pas valides", ErrorCodes.INVALID_CLIENT, errors);
         }
 
         clientMapper.toDto(clientRepository.save(clientMapper.toEntity(clientDto)));
-        logService.logAction("Creation du Client : " + clientDto.getNom(), "Enregistrement d'un client", "table Client", utilisateurDto);
+        logService.logAction("Creation du Client : " + clientDto.getNom(), "Enregistrement d'un client", "table Client", utilisateurMapper.toDto(serviceUtils.currentUser()));
         return "Utilisateur créé avec succès";
     }
 
@@ -78,6 +81,7 @@ public class ClientServiceImpl implements ClientService {
     public String updateCLient(ClientDto clientDto) {
         if (clientDto.getId() != null) {
             clientMapper.toDto(clientRepository.save(clientMapper.toEntity(clientDto)));
+            logService.logAction("Modification des informations du Client : " + clientDto.getNom(), "Modification d'un client", "table Client", utilisateurMapper.toDto(serviceUtils.currentUser()));
         }
         return "mise à jour effectuée";
     }

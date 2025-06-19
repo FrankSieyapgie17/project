@@ -13,16 +13,16 @@ import java.util.List;
 @RestController
 public class CategorieController implements CategorieApi {
 
-    private CategorieService categorieService;
+    private final CategorieService categorieService;
 
     @Override
     public List<CategorieDto> findAll() {
-        return this.categorieService.findAll();
+        return categorieService.findAll();
     }
 
     @Override
     public CategorieDto create(CategorieDto categorieDto)  {
-        return this.categorieService.create(categorieDto);
+        return categorieService.create(categorieDto);
     }
 
     @Override
@@ -32,16 +32,16 @@ public class CategorieController implements CategorieApi {
 
     @Override
     public CategorieDto findByNom(String nom) {
-        return this.categorieService.obtenirParNom(nom);
+        return categorieService.obtenirParNom(nom);
     }
 
     @Override
     public CategorieDto findById(Long id)  {
-        return this.categorieService.obtenirById(id);
+        return categorieService.obtenirById(id);
     }
 
     @Override
     public void delete(Long id) {
-        this.categorieService.deleteCategorie(id);
+        categorieService.deleteCategorie(id);
     }
 }
