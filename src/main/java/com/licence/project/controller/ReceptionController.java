@@ -20,17 +20,17 @@ public class ReceptionController implements ReceptionApi {
     }
 
     @Override
-    public void deleteCmd(Long id) {
+    public void deleteReception(Long id) {
         this.receptionService.deleteCmd(id);
     }
 
     @Override
-    public ReceptionDto creer(ReceptionDto receptionDto) {
+    public ReceptionDto creerReception(ReceptionDto receptionDto) {
         return this.receptionService.creer(receptionDto);
     }
 
     @Override
-    public ReceptionDto getById(Long id) {
+    public ReceptionDto getByIdReception(Long id) {
         return this.receptionService.obtenirId(id);
     }
 

@@ -31,12 +31,11 @@ public class LigneVente {
     @Column(name = "total_ligneVente")
     private Integer total;
 
-    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "produit_id")
     private Produits produits;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "vente_id")
     private Vente vente;
-
 }

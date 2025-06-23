@@ -20,12 +20,12 @@ public class ClientController implements ClientApi {
     }
 
     @Override
-    public ClientDto findByEmail(String email) {
+    public ClientDto findByEmailClient(String email) {
         return clientService.findByEmail(email);
     }
 
     @Override
-    public ClientDto findByNom(String nom) {
+    public ClientDto findByNomClient(String nom) {
         return clientService.findByNom(nom);
     }
 
@@ -40,12 +40,12 @@ public class ClientController implements ClientApi {
     }
 
     @Override
-    public void delete(Long id) {
-        clientService.obtenirId(id);
+    public void deleteClient(Long id) {
+        clientService.delete(id);
     }
 
     @Override
-    public ClientDto obtenirId(Long id) {
+    public ClientDto obtenirIdClient(Long id) {
         return clientService.obtenirId(id);
     }
 }

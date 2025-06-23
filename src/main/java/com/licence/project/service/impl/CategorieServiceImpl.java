@@ -3,6 +3,7 @@ package com.licence.project.service.impl;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.Exception.InvalidOperationException;
 import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.CategorieDto;
 import com.licence.project.mapper.CategorieMapper;
@@ -38,7 +39,7 @@ public class CategorieServiceImpl implements CategorieService {
             log.error("Invalid Categorie {}", categorieDto);
             throw new InvalidEntity("Cette catégorie est invalide", ErrorCodes.INVALID_CATEGORIE,errors);
         }
-        categorieDto.setAgent(serviceUtils.currentUser().getNom());
+        //categorieDto.setAgent(serviceUtils.currentUser().getNom());
         return categorieMapper.toDto(categorieRepository.save(categorieMapper.toEntity(categorieDto)));
     }
     @Override
@@ -63,13 +64,12 @@ public class CategorieServiceImpl implements CategorieService {
     @Override
     public CategorieDto obtenirById(Long id) {
         if(id == null){
-            log.error("La categorie  est introuvable dont l'ID est "+ id + " est introuvable");
-            return null;
+            throw new InvalidOperationException
+                    ("La categorie  est introuvable dont l'ID est "+ id + " est introuvable", ErrorCodes.CATEGORIE_NOT_FOUND);
         }
-
         return categorieRepository.findById(id).
                 map(categorieMapper::toDto).orElseThrow(()->
-                        new EntityNotFoundException("La categorie  est introuvable dont l'ID est " + id +" est introuvable",
+                        new EntityNotFoundException("La categorie dont l'ID est " + id +" est introuvable",
                 ErrorCodes.CATEGORIE_NOT_FOUND));
     }
 

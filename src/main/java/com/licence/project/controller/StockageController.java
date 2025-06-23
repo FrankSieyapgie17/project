@@ -21,12 +21,12 @@ public class StockageController implements StockageApi {
     }
 
     @Override
-    public StockageDto getByQuantite(Integer quantite) {
+    public StockageDto getByQuantiteStock(Integer quantite) {
         return stockageService.getByQuantite(quantite);
     }
 
     @Override
-    public StockageDto obtenirId(Long id) {
+    public StockageDto obtenirIdStock(Long id) {
         return stockageService.obtenirId(id);
     }
 

@@ -1,10 +1,8 @@
 package com.licence.project.controller.Api;
 
 import com.licence.project.dto.CmdClientDto;
-import com.licence.project.dto.FournisseurDto;
 import com.licence.project.dto.ProduitsDto;
 import com.licence.project.dto.VenteDto;
-import com.licence.project.models.Produits;
 import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,25 +15,25 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 @RequestMapping(path = "produits")
 public interface ProduitsApi {
 
-    @PostMapping(path = "create")
-    ProduitsDto create(@RequestBody ProduitsDto produitsDto);
+    @PostMapping(path = "createProduit")
+    ProduitsDto createProduit(@RequestBody ProduitsDto produitsDto);
 
-    @PutMapping(path = "update")
-    String update(@RequestBody ProduitsDto produitsDto);
+    @PutMapping(path = "updateProduit")
+    String updateProduit(@RequestBody ProduitsDto produitsDto);
 
-    @GetMapping(path = "liste")
-    List<ProduitsDto> findAll();
+    @GetMapping(path = "listeProduit")
+    List<ProduitsDto> findAllProduits();
 
-    @GetMapping(path = "lire/{id}")
+    @GetMapping(path = "lireProduit/{id}")
     ProduitsDto findProduitById(@PathVariable Long id);
 
-    @GetMapping(path = "getCode/{code}")
+    @GetMapping(path = "getCodeProduit/{code}")
     ProduitsDto findByCode(@PathVariable String code) ;
 
-    @DeleteMapping(path = "delete/{id}")
+    @DeleteMapping(path = "deleteProduit/{id}")
     String delete(@PathVariable Long id);
 
-    @GetMapping(path = "listeVente/{idProd}")
+    @GetMapping(path = "listeVenteProduit/{idProd}")
     List<VenteDto> historiqueVente(@PathVariable Long idProd);
 
     @GetMapping(path = "listeCmdClient/{idProd}")
@@ -43,5 +41,8 @@ public interface ProduitsApi {
 
     @GetMapping(path = "listeProduitsByCat/{idCat}")
     List<ProduitsDto> findProduitByCategorie(@PathVariable Long idCat);
+
+    @GetMapping(path = "/findProduitByMarque")
+    List<ProduitsDto> findProduitByMarque(@RequestParam("nomMarque") String nomMarque);
 
 }

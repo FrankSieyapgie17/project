@@ -16,12 +16,12 @@ public class CategorieController implements CategorieApi {
     private final CategorieService categorieService;
 
     @Override
-    public List<CategorieDto> findAll() {
+    public List<CategorieDto> findAllCategorie() {
         return categorieService.findAll();
     }
 
     @Override
-    public CategorieDto create(CategorieDto categorieDto)  {
+    public CategorieDto createCategorie(CategorieDto categorieDto)  {
         return categorieService.create(categorieDto);
     }
 
@@ -31,17 +31,17 @@ public class CategorieController implements CategorieApi {
     }
 
     @Override
-    public CategorieDto findByNom(String nom) {
+    public CategorieDto findByNomClientCategorie(String nom) {
         return categorieService.obtenirParNom(nom);
     }
 
     @Override
-    public CategorieDto findById(Long id)  {
+    public CategorieDto findByIdCategorie(Long id)  {
         return categorieService.obtenirById(id);
     }
 
     @Override
-    public void delete(Long id) {
+    public void deleteCategorie(Long id) {
         categorieService.deleteCategorie(id);
     }
 }

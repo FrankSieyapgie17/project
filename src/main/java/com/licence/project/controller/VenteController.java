@@ -24,12 +24,12 @@ public class VenteController implements VenteApi {
     }
 
     @Override
-    public VenteDto findByDate(LocalDateTime date) {
+    public VenteDto findByDateVente(LocalDateTime date) {
         return venteService.findByDate(date);
     }
 
     @Override
-    public List<VenteDto> findAllByStatut(StatutVente statutVente) {
+    public List<VenteDto> findAllByStatutVente(StatutVente statutVente) {
         return venteService.findAllByStatut(statutVente);
     }
 
@@ -44,12 +44,12 @@ public class VenteController implements VenteApi {
     }
 
     @Override
-    public VenteDto obtenirId(Long id) {
+    public VenteDto obtenirIdVente(Long id) {
         return venteService.obtenirId(id);
     }
 
     @Override
-    public VenteDto modifierClient(Long idVente, Long idClient) {
+    public VenteDto modifierClientVente(Long idVente, Long idClient) {
         return venteService.modifierClient(idVente,idClient);
     }
 
@@ -64,7 +64,7 @@ public class VenteController implements VenteApi {
     }
 
     @Override
-    public VenteDto deleteProduit(Long idVente, Long idLigVente) {
+    public VenteDto deleteProduitVente(Long idVente, Long idLigVente) {
         return venteService.deleteProduit(idVente, idLigVente);
     }
 

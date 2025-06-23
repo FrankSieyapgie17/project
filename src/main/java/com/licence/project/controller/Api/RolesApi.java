@@ -13,11 +13,13 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 @RequestMapping(path = "roles")
 public interface RolesApi {
 
-    @GetMapping(path = "liste")
-    public List<RolesDto> rolesList();
-    @PostMapping("creer")
-    public RolesDto creerRole(@RequestBody RolesDto rolesDto);
+    @GetMapping(path = "listeRole")
+    List<RolesDto> rolesList();
+    @PostMapping("creerRole")
+    RolesDto creerRole(@RequestBody RolesDto rolesDto);
     @DeleteMapping(path = "deleteRole/{id}")
     void deleteRole(@PathVariable Long id);
+    @GetMapping(path = "/findByIdRole/{id}")
+    RolesDto findRoleById(@PathVariable Long id);
 
 }

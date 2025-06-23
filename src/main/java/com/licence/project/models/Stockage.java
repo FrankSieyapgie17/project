@@ -24,19 +24,23 @@ public class Stockage {
     @Column(name = "stockageId")
     private Long id;
     @Column(name = "quantite", nullable = false)
-    private int quantite;
+    private Integer quantite;
+
     @LastModifiedDate
     @Column(name = "last_stockage_date")
     private LocalDateTime lastStockageDate;
+
+    @Column(name = "type_stock")
     private TypeStock typeStock;
 
+    @Column(name = "source_stock")
     private SourceStock sourceStock;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reception_id")
     private Reception reception;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "produits_id")
     private Produits produits;
 }

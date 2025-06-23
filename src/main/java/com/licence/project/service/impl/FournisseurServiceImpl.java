@@ -6,9 +6,12 @@ import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.FournisseurDto;
 import com.licence.project.mapper.FournisseurMapper;
+import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.models.Fournisseur;
+import com.licence.project.models.Produits;
 import com.licence.project.repository.FournisseurRepository;
+import com.licence.project.repository.ProduitsRepository;
 import com.licence.project.service.FournisseurService;
 import com.licence.project.service.LogService;
 import com.licence.project.validator.FournisseurValidator;
@@ -31,6 +34,8 @@ public class FournisseurServiceImpl implements FournisseurService {
     private final ServiceUtils serviceUtils;
     private final UtilisateurMapper utilisateurMapper;
     private final LogService logService;
+    private final ProduitsRepository produitsRepository;
+    private final ProduitsMapper produitsMapper;
 
     @Override
     public List<FournisseurDto> fournisseurList() {
@@ -67,7 +72,13 @@ public class FournisseurServiceImpl implements FournisseurService {
             log.error("Invalid Client {}", fournisseurDto);
             throw new InvalidEntity("Les informations de ce fournisseur ne sont pas valides", ErrorCodes.INVALID_FOURNISSEUR, errors);
         }
-        fournisseurMapper.toDto(fournisseurRepository.save(fournisseurMapper.toEntity(fournisseurDto)));
+
+        Produits produit = produitsRepository.findById(fournisseurDto.getProduitsDto().getId())
+                .orElseThrow(() -> new EntityNotFoundException("Ce produit est introuvable dans notre système" , ErrorCodes.PRODUCT_NOT_FOUND));
+
+        fournisseurDto.setProduitsDto(produitsMapper.toDto(produit));
+        Fournisseur fournisseurSaved = fournisseurMapper.toEntity(fournisseurDto);
+        fournisseurMapper.toDto(fournisseurRepository.save(fournisseurSaved));
        // logService.logAction("la création d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
         return "Utilisateur créé avec succès";
     }

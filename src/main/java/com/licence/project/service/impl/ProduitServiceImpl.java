@@ -3,8 +3,8 @@ package com.licence.project.service.impl;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.Exception.InvalidOperationException;
 import com.licence.project.Utils.ServiceUtils;
-import com.licence.project.dto.CategorieDto;
 import com.licence.project.dto.CmdClientDto;
 import com.licence.project.dto.ProduitsDto;
 import com.licence.project.dto.VenteDto;
@@ -13,12 +13,12 @@ import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.mapper.VenteMapper;
 import com.licence.project.models.Categorie;
+import com.licence.project.models.Marque;
 import com.licence.project.models.Produits;
-import com.licence.project.repository.CategorieRepository;
-import com.licence.project.repository.CmdClientRepositry;
-import com.licence.project.repository.ProduitsRepository;
-import com.licence.project.repository.VenteRepository;
-import com.licence.project.service.CategorieService;
+import com.licence.project.models.Stockage;
+import com.licence.project.models.enumeration.SourceStock;
+import com.licence.project.models.enumeration.TypeStock;
+import com.licence.project.repository.*;
 import com.licence.project.service.LogService;
 import com.licence.project.service.ProduitService;
 import com.licence.project.validator.ProduitsValidator;
@@ -32,7 +32,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
 
-
 @Slf4j
 @RequiredArgsConstructor
 @Service
@@ -43,8 +42,10 @@ public class ProduitServiceImpl implements ProduitService {
     private final VenteRepository venteRepository;
     private final CmdClientRepositry cmdClientRepositry;
     private final CategorieRepository categorieRepository;
+    private final StockageRepository stockageRepository;
     private final VenteMapper venteMapper;
     private final CmdClientMapper cmdClientMapper;
+    private final MarqueRepository marqueRepository;
     private final UtilisateurMapper utilisateurMapper;
     private final ServiceUtils serviceUtils;
     private final LogService logService;
@@ -58,9 +59,8 @@ public class ProduitServiceImpl implements ProduitService {
 
     @Override
     public ProduitsDto findProductByCode(String code) {
-        if(!StringUtils.hasLength(code)){
-            log.error("Ce code est introuvable");
-            return null;
+        if(!StringUtils.hasLength(code)) {
+            throw new InvalidOperationException("Ce code est introuvable");
         }
         return produitsRepository.findProduitsByCode(code).map(produitsMapper::toDto).orElseThrow(()->
                 new EntityNotFoundException("Le produit dont le code est" + code + "est introuvable",
@@ -70,8 +70,7 @@ public class ProduitServiceImpl implements ProduitService {
     @Override
     public String supprimerProduct(Long id) {
         if(id == null){
-            log.error("Le produit dont l'identifiant est" + id + "est introuvable");
-            return null;
+            throw new InvalidOperationException("Le produit dont l'identifiant est" + id + "est introuvable");
         }
         this.produitsRepository.deleteById(id);
        // logService.logAction("Produits supprimés","Supression","Table Produit", utilisateurMapper.toDto(serviceUtils.currentUser()));
@@ -98,10 +97,22 @@ public class ProduitServiceImpl implements ProduitService {
         Categorie categorie = categorieRepository.findById(produitsDto.getCategorieDto().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Catégorie introuvable", ErrorCodes.CATEGORIE_NOT_FOUND));
 
+        // Verification de la marque
+        Marque marque = marqueRepository.findById(produitsDto.getMarque().getId())
+                .orElseThrow(() -> new EntityNotFoundException("Marque introuvable", ErrorCodes.MARQUE_NOT_FOUND));
+
         Produits produit = produitsMapper.toEntity(produitsDto);
         produit.setCategorie(categorie); // Cette ligne est cruciale
+        produit.setMarque(marque);
 
         Produits produitEnregistre = produitsRepository.save(produit);
+
+        Stockage stockageInitial = new Stockage();
+        stockageInitial.setProduits(produitEnregistre);
+        stockageInitial.setQuantite(produit.getQuantite());
+        stockageInitial.setTypeStock(TypeStock.CREATION); // ou TypeStock.CORRECT_PLUS selon ta logique
+        stockageInitial.setSourceStock(SourceStock.CREATION); // si applicable
+        stockageRepository.save(stockageInitial);
 
         return produitsMapper.toDto(produitEnregistre);
     }
@@ -109,8 +120,7 @@ public class ProduitServiceImpl implements ProduitService {
     @Override
     public ProduitsDto abtenirId(Long id) {
         if(id == null){
-            log.error("Produit introvable");
-            return null;
+            throw new InvalidOperationException("L'id d'un produit ne peut être null");
         }
         return produitsRepository.findById(id).map(produitsMapper::toDto).orElseThrow(()->
                 new EntityNotFoundException("Le produit dont l'ID est" + id + "est introuvable",
@@ -137,6 +147,18 @@ public class ProduitServiceImpl implements ProduitService {
     @Override
     public List<ProduitsDto> findProduitByCategorie(Long idCat) {
         return produitsRepository.findAllParCategorie(idCat)
+                .stream().map(produitsMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ProduitsDto> findProduitByMarque(String nomMarque) {
+        Optional<Marque> marque = marqueRepository.findByNomMarque(nomMarque);
+        if (!marque.isPresent()) {
+            log.error("Le marque est introuvable");
+            throw new EntityNotFoundException("", ErrorCodes.MARQUE_NOT_FOUND);
+        }
+        return produitsRepository.findAllByNomMarque(nomMarque)
                 .stream().map(produitsMapper::toDto)
                 .collect(Collectors.toList());
     }

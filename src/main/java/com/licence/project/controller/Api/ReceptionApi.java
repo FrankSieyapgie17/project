@@ -14,18 +14,19 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 @Api(APP_ROOT + "/reception")
 @RequestMapping(path = "/receptions")
 public interface ReceptionApi {
+
     @GetMapping(path = "/liste", produces = MediaType.APPLICATION_JSON_VALUE)
     List<ReceptionDto> receptionList();
 
     @DeleteMapping(path = "/delete/{id}")
-    void deleteCmd(@PathVariable Long id);
+    void deleteReception(@PathVariable Long id);
 
     @PostMapping(path = "/create", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ReceptionDto creer(@RequestBody ReceptionDto receptionDto);
+    ReceptionDto creerReception(@RequestBody ReceptionDto receptionDto);
 
 
     @GetMapping(path = "/get/{id}")
-    ReceptionDto getById(@PathVariable Long id);
+    ReceptionDto getByIdReception(@PathVariable Long id);
 
     @PatchMapping(path = "/addProdToReception/{idRecep}")
     ReceptionDto addProdToReception(@PathVariable Long idRecep,@RequestBody ProduitRecuDto produitRecuDto);

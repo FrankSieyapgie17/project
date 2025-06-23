@@ -47,19 +47,17 @@ public class SecurityConfig {
     private final String[] permitUrls = {
             "/gestion_stock_1/auth/**",
             "/loginEtpassword",
-            "/utilisateurs/deleteRoleToUser/{idUser}/{idRole}",
-            "/roles/creer",
-            "/utilisateurs/addRolesUser",
-            "/utilisateurs/**",
+            "/roles/**",
+            "/gestion_stock_1/utilisateur/**",
             "/fournisseurs/**",
             "/produits/**",
+            "/gestion_stock_1/categorie/**",
+            "/marque/**",
             "/receptions/**",
             "/clients/**",
             "/ventes/**",
             "/v2/api-docs",
-            "/v3/api-docs",
             "/v3/api-docs/**",
-            "/swagger-resources",
             "/swagger-resources/**",
             "/configuration/ui",
             "/configuration/security",
@@ -127,10 +125,10 @@ public class SecurityConfig {
         final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         final CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.setAllowedOriginPatterns(Collections.singletonList("*"));
+        config.setAllowedOrigins(List.of("http://localhost:4200"));
         config.setAllowedHeaders(Arrays.asList("Origin", "Accept", "Authorization", "Content-type"));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        source.registerCorsConfiguration("/", config);
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 }

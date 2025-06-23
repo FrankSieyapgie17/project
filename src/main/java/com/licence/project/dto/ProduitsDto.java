@@ -1,5 +1,6 @@
 package com.licence.project.dto;
 
+import com.licence.project.models.Marque;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -10,12 +11,13 @@ public class ProduitsDto {
     private String nom;
     private String code;
     private String description;
-    private String marque;
     private Integer prixUnitaire;
     //private String photo;
     private Integer quantite;
+    private Integer quantiteSeuil;
+    private boolean actif = false;
     private LocalDateTime dateCreation;
     private LocalDateTime dateDernierMod;
-
+    private Marque marque;
     private CategorieDto categorieDto;
 }

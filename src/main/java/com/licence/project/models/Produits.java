@@ -9,10 +9,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -38,8 +35,14 @@ public class Produits {
     @Column(name = "description")
     private String description;
 
-    @Column(name = "marque")
-    private String marque;
+    @Column(name = "Qte_stock")
+    private Integer quantite;
+
+    @Column(name = "Qt_seuil")
+    private Integer quantiteSeuil;
+
+    @Column(name = "prix_unitaire", nullable = false)
+    private Integer prixUnitaire;
 
     @CreatedDate
     @Column(name = "date_creation")
@@ -52,18 +55,21 @@ public class Produits {
     @Column(name = "prix_achat", nullable = false)
     private int prixAchat;
 
-    @Column(name = "prix_unitaire", nullable = false)
-    private Integer prixUnitaire;
-
     @Column(name = "photo")
     private String photo;
 
-    @Column(name = "Seuil_stock")
-    private Integer quantite;
+    @Column(name = "status", nullable = false)
+    private boolean actif = false;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "categorie_id")
     private  Categorie categorie;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "marque_id")
+    private Marque marque;
+
+
 
 
 

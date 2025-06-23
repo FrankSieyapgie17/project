@@ -20,12 +20,12 @@ public class FournisseurController implements FournisseurApi {
     }
 
     @Override
-    public FournisseurDto findByEmail(String email) {
+    public FournisseurDto findByEmailFournisseur(String email) {
         return fournisseurService.findByEmail(email);
     }
 
     @Override
-    public FournisseurDto findByNom(String nom) {
+    public FournisseurDto findByNomFournisseur(String nom) {
         return fournisseurService.findByNom(nom);
     }
 
@@ -40,12 +40,12 @@ public class FournisseurController implements FournisseurApi {
     }
 
     @Override
-    public void delete(Long id) {
+    public void deleteFournisseur(Long id) {
         fournisseurService.delete(id);
     }
 
     @Override
-    public FournisseurDto obtenirId(Long id) {
+    public FournisseurDto obtenirIdFournisseur(Long id) {
         return fournisseurService.obtenirId(id);
     }
 }

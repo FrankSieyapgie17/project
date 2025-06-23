@@ -39,7 +39,7 @@ public class AuthenticationController implements AuthenticationApi {
     }
 
     @Override
-    public UtilisateurDto getCurrentUser() {
+    public UtilisateurDto getCurrentUserAuth() {
         return utilisateurMapper.toDto(serviceUtils.currentUser());
     }
 

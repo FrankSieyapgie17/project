@@ -27,4 +27,9 @@ public class RolesController implements RolesApi {
     public void deleteRole(Long id) {
         rolesServcie.deleteRole(id);
     }
+
+    @Override
+    public RolesDto findRoleById(Long id) {
+        return rolesServcie.findById(id);
+    }
 }

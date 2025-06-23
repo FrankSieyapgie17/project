@@ -17,15 +17,15 @@ public class ProduitsController implements ProduitsApi {
     private final ProduitService produitsService;
 
     @Override
-    public ProduitsDto create(ProduitsDto produitsDto){
+    public ProduitsDto createProduit(ProduitsDto produitsDto){
         return this.produitsService.Creer(produitsDto);
     }
     @Override
-    public String update(ProduitsDto produitsDto){
+    public String updateProduit(ProduitsDto produitsDto){
         return this.produitsService.modifierProduit(produitsDto);
     }
     @Override
-    public List<ProduitsDto> findAll(){
+    public List<ProduitsDto> findAllProduits(){
         return this.produitsService.PoductList();
     }
     @Override
@@ -55,6 +55,11 @@ public class ProduitsController implements ProduitsApi {
     @Override
     public List<ProduitsDto> findProduitByCategorie(Long idCat) {
         return produitsService.findProduitByCategorie(idCat);
+    }
+
+    @Override
+    public List<ProduitsDto> findProduitByMarque(String nomMarque) {
+        return produitsService.findProduitByMarque(nomMarque);
     }
 
 

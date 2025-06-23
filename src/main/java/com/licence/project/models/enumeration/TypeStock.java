@@ -4,5 +4,6 @@ public enum TypeStock {
     ENTREE,
     SORTIE,
     CORERECT_PLUS,
-    CORRECT_MOINS
+    CORRECT_MOINS,
+    CREATION
 }

@@ -8,6 +8,7 @@ import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.service.UtilisateurRoleService;
 import com.licence.project.service.UtilisateurService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -19,37 +20,39 @@ public class UtilisateurController implements UtilisateurApi {
     private final UtilisateurRoleService utilisateurRoleService;
     private final UtilisateurMapper utilisateurMapper;
     @Override
-    public List<UtilisateurDto> utilisateurList() {
-        return this.utilisateurService.utilisateurList();
+    public ResponseEntity<List<UtilisateurDto>> utilisateurList() {
+        List<UtilisateurDto> utilisateurs = utilisateurService.utilisateurList();
+        return ResponseEntity.ok(utilisateurs);
     }
 
     @Override
-    public UtilisateurDto findById(Long id) {
+    public UtilisateurDto findByIdUser(Long id) {
         return this.utilisateurService.findById(id);
     }
 
     @Override
-    public String update(UtilisateurDto utilisateurDto) {
+    public String updateUser(UtilisateurDto utilisateurDto) {
         return this.utilisateurService.update(utilisateurDto);
     }
 
     @Override
-    public void delete(Long id) {
+    public ResponseEntity<Void> deleteUser(Long id) {
         this.utilisateurService.delete(id);
+        return null;
     }
 
     @Override
-    public UtilisateurDto creer(UtilisateurDto utilisateurDto) {
+    public UtilisateurDto creerUser(UtilisateurDto utilisateurDto) {
         return this.utilisateurService.creer(utilisateurDto);
     }
 
     @Override
-    public UtilisateurDto findByNom(String name) {
+    public UtilisateurDto findByNomUser(String name) {
         return this.utilisateurService.findByNom(name);
     }
 
     @Override
-    public UtilisateurDto findByEmail(String email) {
+    public UtilisateurDto findByEmailUser(String email) {
         return this.utilisateurService.findByEmail(email);
     }
 

@@ -176,18 +176,7 @@
 						<apiSource>
 							<springmvc>true</springmvc>
 							<locations>
-								<locations>com.licence.project.controller.Api.ClientApi</locations>
-								<locations>com.licence.project.controller.Api.CategorieApi</locations>
-								<locations>com.licence.project.controller.Api.CmdClientApi</locations>
-								<locations>com.licence.project.controller.Api.FournisseurApi</locations>
-								<locations>com.licence.project.controller.Api.ProduitsApi</locations>
-								<locations>com.licence.project.controller.Api.ReceptionApi</locations>
-								<locations>com.licence.project.controller.Api.RolesApi</locations>
-								<locations>com.licence.project.controller.Api.StockageApi</locations>
-								<locations>com.licence.project.controller.Api.UtilisateurApi</locations>
-								<locations>com.licence.project.controller.Api.VenteApi</locations>
-								<locations>com.licence.project.controller.Api.AuthenticationApi</locations>
-								<locations>com.licence.project.controller.Api.ProduitRecuApi</locations>
+								<location>com.licence.project</location>
 							</locations>
 							<basePath>http://localhost:8090</basePath>
 							<info>
@@ -202,15 +191,14 @@
 							</info>
 							<outputPath>${project.build.directory}</outputPath>
 							<outputFormats>json</outputFormats>
-							<swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SpringMvcApiReader
-							</swaggerApiReader>
+							<swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SpringMvcApiReader</swaggerApiReader>
 							<swaggerDirectory>${project.build.directory}</swaggerDirectory>
 						</apiSource>
 					</apiSources>
 				</configuration>
 				<executions>
 					<execution>
-						<phase>install</phase>
+						<phase>compile</phase>
 						<goals>
 							<goal>generate</goal>
 						</goals>

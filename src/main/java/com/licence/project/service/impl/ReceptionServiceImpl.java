@@ -11,16 +11,14 @@ import com.licence.project.dto.StockageDto;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.ProduitsRecuMapper;
 import com.licence.project.mapper.ReceptionMapper;
+import com.licence.project.mapper.StockageMapper;
 import com.licence.project.models.Fournisseur;
 import com.licence.project.models.Produits;
 import com.licence.project.models.ProduitsRecu;
 import com.licence.project.models.Reception;
 import com.licence.project.models.enumeration.SourceStock;
 import com.licence.project.models.enumeration.TypeStock;
-import com.licence.project.repository.FournisseurRepository;
-import com.licence.project.repository.ProduitsRecuRepository;
-import com.licence.project.repository.ProduitsRepository;
-import com.licence.project.repository.ReceptionRepository;
+import com.licence.project.repository.*;
 import com.licence.project.service.ReceptionService;
 import com.licence.project.service.StockageService;
 import com.licence.project.validator.ReceptionValidator;
@@ -50,6 +48,8 @@ public class ReceptionServiceImpl implements ReceptionService {
     private final StockageService stockageService;
     private final FournisseurRepository fournisseurRepository;
     private final ProduitsMapper produitsMapper;
+    private final StockageRepository stockageRepository;
+    private final StockageMapper stockageMapper;
 
     @Override
     public List<ReceptionDto> receptionList() {
@@ -61,8 +61,7 @@ public class ReceptionServiceImpl implements ReceptionService {
     @Override
     public void deleteCmd(Long id) {
         if (id == null) {
-            log.error("Reception introuvable");
-            return;
+            throw new InvalidOperationException("Reception avec l'ID null est introuvable");
         }
         this.receptionRepository.deleteById(id);
     }
@@ -91,8 +90,10 @@ public class ReceptionServiceImpl implements ReceptionService {
         Set<ProduitRecuDto> savedProduitRecuDtos = new HashSet<>();
 
         // Sauvegarde des ProduitsRecu et construction des DTO
+        ProduitsRecu produitRecu = null;
+        Integer quantitySaved = null;
         for (ProduitRecuDto produitRecuDto : receptionDto.getProduitRecuDtos()) {
-            ProduitsRecu produitRecu = produitsRecuMapper.toEntity(produitRecuDto);
+            produitRecu = produitsRecuMapper.toEntity(produitRecuDto);
             produitRecu.setReception(savedReception);
 
             // Charger le produit depuis la base à partir de l'ID fourni dans le DTO
@@ -100,18 +101,29 @@ public class ReceptionServiceImpl implements ReceptionService {
                     .orElseThrow(() -> new EntityNotFoundException("Produit non trouvé"));
             produitRecu.setProduits(produit);
 
-            // Sauvegarde du produit reçu
             ProduitsRecu savedProduitRecu = produitsRecuRepository.save(produitRecu);
 
-            // Création du DTO à retourner
             ProduitRecuDto savedDto = produitsRecuMapper.toDto(savedProduitRecu);
 
             // Forcer l'ajout de l'ID du produit dans le DTO (au cas où le mapper ne le fait pas)
             ProduitsDto produitsDto = new ProduitsDto();
             produitsDto.setId(produit.getId());
             savedDto.setProduitsDto(produitsDto);
-
             savedProduitRecuDtos.add(savedDto);
+
+            int oldQuantity = produit.getQuantite();
+            quantitySaved = oldQuantity + produitRecu.getQuantite();
+            produit.setQuantite(quantitySaved);
+
+            StockageDto stockageDto = new StockageDto();
+            stockageDto.setProduitsDto(savedDto.getProduitsDto());
+            stockageDto.setReceptionDto(receptionDto);
+            stockageDto.setTypeStock(TypeStock.ENTREE);
+            stockageDto.setSourceStock(SourceStock.Fournisseur);
+            stockageDto.setQuantite(quantitySaved);
+            stockageDto.setLastStockageDate(produitRecu.getProduits().getDateDernierMod());
+            stockageService.addStock(stockageDto);
+            stockageRepository.save(stockageMapper.toEntity(stockageDto));
         }
         // Construction du ReceptionDto final à retourner
         ReceptionDto savedDto = receptionMapper.toDto(savedReception);
@@ -119,7 +131,6 @@ public class ReceptionServiceImpl implements ReceptionService {
         savedDto.setFournisseurDto(receptionDto.getFournisseurDto());
 
         // Mise à jour du stockage
-        updateStockage(savedDto.getId());
 
         return savedDto;
     }
@@ -184,11 +195,19 @@ public class ReceptionServiceImpl implements ReceptionService {
                         "Ce produit n'est pas lié à cette réception",
                         ErrorCodes.RECEPTION_NON_MODIFIABLE
                 ));
+
+        Integer quantiteRetiree = produitsRecu.getQuantite();
+
+        // ajout d'un mouvement negatif
         StockageDto correction = new StockageDto();
         correction.setProduitsDto(produitsMapper.toDto(produit));
-        correction.setQuantite(produitsRecu.getQuantite());
+        correction.setQuantite(quantiteRetiree);
         stockageService.movCorrection(correction);
 
+        // Mise à jour de la quantité globale du stock du produit
+        Integer nouvelleQuantite = (produit.getQuantite() != null ? produit.getQuantite() : 0) - quantiteRetiree;
+        produit.setQuantite(nouvelleQuantite);
+        produitsRepository.save(produit); // Sauvegarde la modification
         produitsRecuRepository.delete(produitsRecu);
 
         return "supression effectuée avec succès";
@@ -225,18 +244,22 @@ public class ReceptionServiceImpl implements ReceptionService {
 
         int oldQuantity = produitRecu.getQuantite();
         int difference = newQte - oldQuantity;
-        Produits prod = pr.get();
-            prod.setQuantite(newQte);
-            produitsRepository.save(prod);
+        produitRecu.setQuantite(newQte);
 
+        produitsRecuRepository.save(produitRecu);
+
+       /* Produits prod = pr.get();
+        prod.setQuantite(newQte);
+        produitsRepository.save(prod);
+        */
             // stock pas encore mis à jour apres la modification de la quantité d'un produit
         StockageDto correction = new StockageDto();
         correction.setProduitsDto(produitsMapper.toDto(produitRecu.getProduits()));
         correction.setQuantite(difference);
         if (difference > 0) {
-            stockageService.addCorrection(correction); // Entrée
+            stockageService.addCorrection(correction);
         } else if (difference < 0) {
-            stockageService.movCorrection(correction); // Sortie (corriger movCorrection si non implémentée)
+            stockageService.movCorrection(correction);
         }
         return receptionMapper.toDto(receptionRepository.save(reception));
     }

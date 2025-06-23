@@ -20,18 +20,25 @@ import java.time.LocalDateTime;
 @Table(name = "categorie")
 public class Categorie {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "categorieId")
+
     private Long id;
+
     @Column(name = "nomCategorie")
     private String nomCat;
+
     @Column(name = "descriptiton")
     private String description;
+
+    @Column(name = "status", nullable = false)
+    private boolean status= false;
+
     @CreatedDate
     @Column(name = "date_creation", nullable = false, updatable = false)
     private LocalDateTime dateCreation;
+
     @Column(name = "agent")
     private String agent;
+
 }

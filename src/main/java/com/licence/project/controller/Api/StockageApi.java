@@ -15,28 +15,28 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 @RequestMapping(path = "stockages")
 public interface StockageApi {
 
-    @GetMapping(path = "liste", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<StockageDto> stockageList();
+    @GetMapping(path = "listeStockage", produces = MediaType.APPLICATION_JSON_VALUE)
+    List<StockageDto> stockageList();
 
-    @GetMapping(path = "getQuan", produces = MediaType.APPLICATION_JSON_VALUE)
-    public StockageDto getByQuantite(Integer quantite);
+    @GetMapping(path = "getQuanStockage", produces = MediaType.APPLICATION_JSON_VALUE)
+    StockageDto getByQuantiteStock(Integer quantite);
 
 
-    @GetMapping(path = "getId/{id}",produces = MediaType.APPLICATION_JSON_VALUE)
-    public StockageDto obtenirId(@PathVariable Long id);
+    @GetMapping(path = "getIdStockage/{id}",produces = MediaType.APPLICATION_JSON_VALUE)
+    StockageDto obtenirIdStock(@PathVariable Long id);
 
     @PostMapping(path = "addStock", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public StockageDto addStock(@RequestBody StockageDto stockageDto);
+    StockageDto addStock(@RequestBody StockageDto stockageDto);
 
     @PostMapping(path = "removeStock", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public StockageDto removeStock(@RequestBody StockageDto stockageDto);
+    StockageDto removeStock(@RequestBody StockageDto stockageDto);
 
     @PostMapping(path = "addCorrection", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public StockageDto addCorrection(@RequestBody StockageDto stockageDto);
+    StockageDto addCorrection(@RequestBody StockageDto stockageDto);
 
     @PostMapping(path = "movCorrection", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public StockageDto movCorrection(@RequestBody StockageDto stockageDto);
+    StockageDto movCorrection(@RequestBody StockageDto stockageDto);
 
     @GetMapping(path = "stockproduit/{idProd}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public BigInteger stockProduit(@PathVariable Long idProd);
+    BigInteger stockProduit(@PathVariable Long idProd);
 }

@@ -14,4 +14,7 @@ public interface ProduitsRepository extends JpaRepository<Produits, Long> {
     @Query("select p from Produits p JOIN p.categorie c where c.id = :idCat")
     List<Produits> findAllParCategorie(@Param("idCat") Long idCat);
 
+    @Query("SELECT p FROM Produits p WHERE p.marque.nomMarque = :nomMarque")
+    List<Produits> findAllByNomMarque(@Param("nomMarque") String nomMarque);
+
 }

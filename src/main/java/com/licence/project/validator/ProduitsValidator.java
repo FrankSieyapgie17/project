@@ -25,8 +25,8 @@ public class ProduitsValidator {
         if (!StringUtils.hasLength(produitsDto.getNom())) {
             errors.add("Veuillez enregistrer le nom du produit");
         }
-        if (!StringUtils.hasLength(produitsDto.getMarque())) {
-            errors.add("Veuillez enregistrer la marque  à laquelle appartient ce produit");
+        if (produitsDto.getMarque() == null) {
+            errors.add("Veuillez enregistrer la marque à laquelle appartient ce produit");
         }
         //if (!StringUtils.hasLength(produitsDto.getPhoto())) {
           //  errors.add("Veuillez mettre la photo correspondant à ce produit");

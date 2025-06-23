@@ -12,6 +12,7 @@ public class CategorieDto {
     private Long id;
     private String nomCat;
     private String description;
+    private boolean status= false;
     private LocalDateTime dateCreation;
     private String agent;
 }
