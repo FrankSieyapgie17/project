@@ -1,6 +1,7 @@
 package com.licence.project.controller;
 
 
+import com.licence.project.Criteria.StockCriteria;
 import com.licence.project.controller.Api.StockageApi;
 import com.licence.project.dto.StockageDto;
 import com.licence.project.service.StockageService;
@@ -53,5 +54,10 @@ public class StockageController implements StockageApi {
     @Override
     public BigInteger stockProduit(Long idProd) {
         return stockageService.stockProduit(idProd);
+    }
+
+    @Override
+    public List<StockageDto> findAllByCriteria(StockCriteria criteria) {
+        return stockageService.findByCriteria(criteria);
     }
 }

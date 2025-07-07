@@ -1,5 +1,6 @@
 package com.licence.project.controller;
 
+import com.licence.project.Criteria.ClientCriteria;
 import com.licence.project.controller.Api.ClientApi;
 import com.licence.project.dto.ClientDto;
 import com.licence.project.dto.UtilisateurDto;
@@ -47,5 +48,10 @@ public class ClientController implements ClientApi {
     @Override
     public ClientDto obtenirIdClient(Long id) {
         return clientService.obtenirId(id);
+    }
+
+    @Override
+    public List<ClientDto> findBAllyCriteria(ClientCriteria clientCriteria) {
+        return clientService.findByCriteria(clientCriteria);
     }
 }

@@ -6,13 +6,21 @@ import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring", uses = {LigneVenteMapper.class, ClientMapper.class})
 public interface VenteMapper extends EntityMapper<VenteDto, Vente> {
 
-    @Mapping(source = "client", target = "clientDto")
-    @Mapping(source = "ligneVentes", target = "ligneVenteDtos")
+    // @Mapping(source = "client", target = "clientDto")
+   // @Mapping(source = "ligneVentes", target = "ligneVentes", ignore = true)
     VenteDto toDto(Vente vente);
 
-    @InheritInverseConfiguration
+   // @Mapping(source = "ligneVentes", target = "ligneVentes", ignore = true)
     Vente toEntity(VenteDto dto);
+
+    //@Mapping(source = "client", target = "clientDto")
+    List<VenteDto> toDto(List<Vente> ventes);
+
 }
+
+

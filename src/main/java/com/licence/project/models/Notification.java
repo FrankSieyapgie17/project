@@ -29,4 +29,8 @@ public class Notification {
     private String recepteur;
     @Column(name = "date", nullable = false)
     private LocalDateTime notificationDate;
+
+    @ManyToOne
+    @JoinColumn(name = "client_id")
+    private Client client;
 }

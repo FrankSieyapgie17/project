@@ -1,16 +1,17 @@
 package com.licence.project.service.impl;
 
+import com.licence.project.Criteria.ProduitCriteria;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.Exception.InvalidOperationException;
-import com.licence.project.Utils.ServiceUtils;
+import com.licence.project.Utils.MethodeUtils;
+import com.licence.project.configuration.ApplicationProperties;
 import com.licence.project.dto.CmdClientDto;
 import com.licence.project.dto.ProduitsDto;
 import com.licence.project.dto.VenteDto;
 import com.licence.project.mapper.CmdClientMapper;
 import com.licence.project.mapper.ProduitsMapper;
-import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.mapper.VenteMapper;
 import com.licence.project.models.Categorie;
 import com.licence.project.models.Marque;
@@ -21,16 +22,23 @@ import com.licence.project.models.enumeration.TypeStock;
 import com.licence.project.repository.*;
 import com.licence.project.service.LogService;
 import com.licence.project.service.ProduitService;
+import com.licence.project.service.UtilisateurService;
+import com.licence.project.specification.ProduitSpecifique;
 import com.licence.project.validator.ProduitsValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
+
+import static com.licence.project.Utils.MethodeUtils.getPrefixDocumentByDate;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -46,9 +54,9 @@ public class ProduitServiceImpl implements ProduitService {
     private final VenteMapper venteMapper;
     private final CmdClientMapper cmdClientMapper;
     private final MarqueRepository marqueRepository;
-    private final UtilisateurMapper utilisateurMapper;
-    private final ServiceUtils serviceUtils;
+    private final UtilisateurService utilisateurService;
     private final LogService logService;
+    private final ApplicationProperties applicationProperties;
 
     @Override
     public List<ProduitsDto> PoductList() {
@@ -73,20 +81,23 @@ public class ProduitServiceImpl implements ProduitService {
             throw new InvalidOperationException("Le produit dont l'identifiant est" + id + "est introuvable");
         }
         this.produitsRepository.deleteById(id);
-       // logService.logAction("Produits supprimés","Supression","Table Produit", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        logService.logAction("Produits supprimés","Supression","Table Produit", utilisateurService.getCurrentUser());
         return "Produit supprimé avec succès";
     }
 
     @Override
     public String modifierProduit(ProduitsDto produitsDto) {
         if(produitsDto.getId() != null){
+            addImage(produitsDto);
         produitsMapper.toDto(produitsRepository.save(produitsMapper.toEntity(produitsDto)));
         }
+        logService.logAction("Modification Produit","Modification","Table Produit", utilisateurService.getCurrentUser());
         return "Mise à jour effectuée avec succès";
     }
 
     @Override
     public ProduitsDto Creer(ProduitsDto produitsDto) {
+
         List<String> errors = ProduitsValidator.validation(produitsDto);
         if(!errors.isEmpty()){
             log.error("le produit est invalide {}", produitsDto);
@@ -94,13 +105,14 @@ public class ProduitServiceImpl implements ProduitService {
         }
 
         // Vérification de la catégorie
-        Categorie categorie = categorieRepository.findById(produitsDto.getCategorieDto().getId())
+        Categorie categorie = categorieRepository.findById(produitsDto.getCategorieId())
                 .orElseThrow(() -> new EntityNotFoundException("Catégorie introuvable", ErrorCodes.CATEGORIE_NOT_FOUND));
 
         // Verification de la marque
-        Marque marque = marqueRepository.findById(produitsDto.getMarque().getId())
+        Marque marque = marqueRepository.findById(produitsDto.getMarqueId())
                 .orElseThrow(() -> new EntityNotFoundException("Marque introuvable", ErrorCodes.MARQUE_NOT_FOUND));
 
+        addImage(produitsDto);
         Produits produit = produitsMapper.toEntity(produitsDto);
         produit.setCategorie(categorie); // Cette ligne est cruciale
         produit.setMarque(marque);
@@ -110,10 +122,10 @@ public class ProduitServiceImpl implements ProduitService {
         Stockage stockageInitial = new Stockage();
         stockageInitial.setProduits(produitEnregistre);
         stockageInitial.setQuantite(produit.getQuantite());
-        stockageInitial.setTypeStock(TypeStock.CREATION); // ou TypeStock.CORRECT_PLUS selon ta logique
-        stockageInitial.setSourceStock(SourceStock.CREATION); // si applicable
+        stockageInitial.setTypeStock(TypeStock.CREATION);
+        stockageInitial.setSourceStock(SourceStock.CREATION);
         stockageRepository.save(stockageInitial);
-
+        logService.logAction("Enregistrement Produit","Création","Table Produit", utilisateurService.getCurrentUser());
         return produitsMapper.toDto(produitEnregistre);
     }
 
@@ -162,6 +174,33 @@ public class ProduitServiceImpl implements ProduitService {
                 .stream().map(produitsMapper::toDto)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<ProduitsDto> findByCriteria(ProduitCriteria criteria) {
+        Pageable p = MethodeUtils.findAllByCriteria(criteria.getClassement(), criteria.getTypeClassement(), criteria.getLimite(), criteria);
+        return produitsMapper.toDto(
+                produitsRepository.findAll(ProduitSpecifique.getSpecification(criteria), p).getContent());
+
+    }
+
+    public void addImage( ProduitsDto produitsDto) {
+        String prefixe = getPrefixDocumentByDate();
+        String fileStore = applicationProperties.getUpload().getResourcesServerStore() + prefixe + "_" + produitsDto.getExtension();
+        String fileUrl = applicationProperties.getUpload().getResourcesServerStoreUrl() + prefixe + "_" + produitsDto.getExtension();
+        if (produitsDto.getByteImage()!= null) {
+            try (FileOutputStream fileOutputStream = new FileOutputStream(fileStore)) {
+
+                // a ce niveau on  reconstruire l'image puis on enregistre
+
+                fileOutputStream.write(produitsDto.getByteImage());
+                produitsDto.setImage(fileUrl);
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
 
     private String AleatoireCode(Produits produits){
         Random random = new Random();

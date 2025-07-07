@@ -26,7 +26,7 @@ public class Marque {
     private String nomMarque;
 
     @Column(name = "status")
-    private boolean actif = false;
+    private boolean actif = true;
 
     @CreatedDate
     @Column(name = "date_creation", nullable = false, updatable = false)

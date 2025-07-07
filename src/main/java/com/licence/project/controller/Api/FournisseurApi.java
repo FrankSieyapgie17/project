@@ -1,5 +1,6 @@
 package com.licence.project.controller.Api;
 
+import com.licence.project.Criteria.FournisseurCriteria;
 import com.licence.project.dto.FournisseurDto;
 import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.*;
@@ -10,27 +11,29 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 
 
 @Api(APP_ROOT + "/fourisseur")
-@RequestMapping(path = "fournisseurs")
 public interface FournisseurApi {
 
-    @GetMapping(path = "/listeFourisseur")
+    @GetMapping(path = APP_ROOT + "/fournisseurs/listeFourisseur")
     List<FournisseurDto> fournisseurList();
 
-    @GetMapping(path = "/getEmailFourisseur/{email}")
+    @GetMapping(path = APP_ROOT + "/fournisseurs/getEmailFourisseur/{email}")
     FournisseurDto findByEmailFournisseur(@PathVariable String email);
 
-    @GetMapping(path = "/getNomFourisseur/{nom}")
+    @GetMapping(path = APP_ROOT + "/fournisseurs/getNomFourisseur/{nom}")
     FournisseurDto findByNomFournisseur(@PathVariable String nom);
 
-    @PostMapping(path = "createFourisseur")
+    @PostMapping(path = APP_ROOT + "/fournisseurs/createFourisseur")
     String creerFournisseur(@RequestBody FournisseurDto fournisseurDto);
 
-    @PutMapping(path = "updateFourisseur")
+    @PutMapping(path = APP_ROOT + "/fournisseurs/updateFourisseur")
     String updateFournisseur(@RequestBody FournisseurDto fournisseurDto);
 
-    @DeleteMapping(path = "deleteFourisseur/{id}")
+    @DeleteMapping(path = APP_ROOT + "/fournisseurs/deleteFourisseur/{id}")
     void deleteFournisseur(@PathVariable Long  id);
 
-    @GetMapping(path = "getIdFourisseur/{id}")
+    @GetMapping(path = APP_ROOT + "/fournisseurs/getIdFourisseur/{id}")
     FournisseurDto obtenirIdFournisseur(@PathVariable Long id);
+
+    @PostMapping(path = APP_ROOT + "/fournisseurs/findByCriteria")
+    List<FournisseurDto> findAllByCriteria(@RequestBody FournisseurCriteria fournisseurCriteria);
 }

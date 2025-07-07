@@ -8,14 +8,18 @@ import java.time.LocalDateTime;
 @Data
 public class ProduitsDto {
     private Long id;
+    private Long categorieId;
+    private Long marqueId;
     private String nom;
     private String code;
     private String description;
     private Integer prixUnitaire;
-    //private String photo;
+    private String image;
     private Integer quantite;
+    private String extension;
+    private byte[] byteImage;
     private Integer quantiteSeuil;
-    private boolean actif = false;
+    private boolean actif = true;
     private LocalDateTime dateCreation;
     private LocalDateTime dateDernierMod;
     private Marque marque;

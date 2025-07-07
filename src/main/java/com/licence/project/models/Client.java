@@ -10,7 +10,6 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 @AllArgsConstructor
@@ -35,7 +34,7 @@ public class Client {
     @Column(name = "adresse", nullable = false)
     private String adresse;
     @Column(name = "Téléphone", nullable = false)
-    private String NumTel;
+    private String numTel;
     @Column(name = "ville", nullable = false)
     private String ville;
     @Column(name = "contact", nullable = false)
@@ -47,8 +46,5 @@ public class Client {
     @Column(name = "last_modification_date")
     private LocalDateTime dateDerniereMod;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "utilisateur_id")
-    private Utilisateur utilisateur;
 
 }

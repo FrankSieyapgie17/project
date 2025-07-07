@@ -151,6 +151,8 @@ public class UtilisateurServiceImpl implements UtilisateurService {
             log.error("Utilisateur introuvable!");
             throw new  EntityNotFoundException("utilisateur introuvble", ErrorCodes.UTILISATEUR_NOT_FOUND);
         }
+
+        System.out.println("findByLogin   " + utilisateurRepository.findByLogin(login).toString());
         return utilisateurRepository.findByLogin(login).map(utilisateurMapper::toDto).orElseThrow(
                 () -> new EntityNotFoundException("L'utilisateur dont le login est" + login + " est introuvable dans notre système", ErrorCodes.UTILISATEUR_NOT_FOUND)
         );

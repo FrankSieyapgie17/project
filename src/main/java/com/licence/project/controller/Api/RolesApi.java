@@ -9,17 +9,18 @@ import java.util.List;
 import static com.licence.project.Utils.Constance.APP_ROOT;
 
 @Api(APP_ROOT + "/role")
-
-@RequestMapping(path = "roles")
 public interface RolesApi {
 
-    @GetMapping(path = "listeRole")
+    @GetMapping(path = APP_ROOT + "/roles/listeRole")
     List<RolesDto> rolesList();
-    @PostMapping("creerRole")
+
+    @PostMapping(APP_ROOT + "/roles/creerRole")
     RolesDto creerRole(@RequestBody RolesDto rolesDto);
-    @DeleteMapping(path = "deleteRole/{id}")
+
+    @DeleteMapping(path = APP_ROOT + "/roles/deleteRole/{id}")
     void deleteRole(@PathVariable Long id);
-    @GetMapping(path = "/findByIdRole/{id}")
+
+    @GetMapping(path = APP_ROOT + "/roles/findByIdRole/{id}")
     RolesDto findRoleById(@PathVariable Long id);
 
 }

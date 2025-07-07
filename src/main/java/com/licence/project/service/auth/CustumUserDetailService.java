@@ -30,12 +30,15 @@ public class CustumUserDetailService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
 
+
         log.debug("loadUserByUsername {}", login);
-        UtilisateurDto utilisateur = utilisateurRepository.findByLogin(login).map(utilisateurMapper :: toDto).orElseThrow(()-> new EntityNotFoundException("Ce login n'existe pas dans notre le système"));
+        System.out.println("\n loadUserByUsername");
+        UtilisateurDto utilisateur = utilisateurRepository.findByLogin(login).map(user-> {System.out.println();
+        return utilisateurMapper.toDto(user);}).orElseThrow(()-> new EntityNotFoundException("Ce login n'existe pas dans notre système"));
 
         System.out.println(utilisateur.getRoles());
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-        utilisateur.getRoles().forEach(role -> authorities.add(new SimpleGrantedAuthority(role.getLibelle())));
+        utilisateur.getRoles().forEach(role -> authorities.add(new SimpleGrantedAuthority("ROLE_" +role.getLibelle())));
         return new ExtendedUser(utilisateur.getLogin(), utilisateur.getPassword(), authorities );
     }
 

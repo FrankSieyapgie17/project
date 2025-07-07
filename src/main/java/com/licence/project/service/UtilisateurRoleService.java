@@ -1,10 +1,6 @@
 package com.licence.project.service;
 
-import com.licence.project.dto.RolesDto;
 import com.licence.project.dto.UtilisateurRoleDto;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 
 public interface UtilisateurRoleService {

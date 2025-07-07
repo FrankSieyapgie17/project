@@ -19,6 +19,7 @@ public class ApplicationProperties {
     public static class Upload {
         private String resourcesServerStore;
         private String resourcesServerStoreUrl;
+
     }
 
 
@@ -43,6 +44,7 @@ public class ApplicationProperties {
             this.locationPdfFile = locationPdfFile;
         }
     }
+
 
     @Getter
     @Setter

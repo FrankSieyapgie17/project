@@ -18,6 +18,7 @@ public class UtilisateurDto {
     private String login;
     private String email;
     private String password;
+    private String image;
     private String tel;
 
     private Set<RolesDto> roles;

@@ -55,9 +55,7 @@ public class JwtUtils {
         return extractexpiration(token).before(new Date());
     }
 
-    public String generateRefreshToken(
-            UtilisateurDto userDetails
-    ) {
+    public String generateRefreshToken(UtilisateurDto userDetails) {
         return createToken(new HashMap<>(), userDetails, refreshExpiration);
     }
 

@@ -19,6 +19,6 @@ public class StockageDto {
     private LocalDateTime lastStockageDate;
     private TypeStock typeStock;
     private SourceStock sourceStock;
-    private ReceptionDto receptionDto;
-    private ProduitsDto produitsDto;
+    private ReceptionDto reception;
+    private ProduitsDto produits;
 }

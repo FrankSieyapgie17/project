@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,7 +20,6 @@ import static com.licence.project.Utils.Constance.APP_ROOT;
 
 @Api(APP_ROOT + "/utilisateur")
 @Tag(name = "Utilisateur API", description = "API de gestion des utilisateurs")
-@RequestMapping("utilisateur")
 public interface UtilisateurApi {
 
     @Operation(summary = "Récupère la liste des utilisateurs", operationId = "getAllUsers")
@@ -27,7 +27,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Liste des utilisateurs récupérée avec succès"),
             @ApiResponse(responseCode = "403", description = "Accès non autorisé")
     })
-    @GetMapping(path = "/listeUtilisateur")
+    @GetMapping(path = APP_ROOT + "/listeUtilisateur")
     ResponseEntity<List<UtilisateurDto>> utilisateurList();
 
     @Operation(summary = "Récupère un utilisateur par son ID", operationId = "getUserById")
@@ -35,7 +35,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Utilisateur trouvé"),
             @ApiResponse(responseCode = "404", description = "Utilisateur non trouvé")
     })
-    @GetMapping(path = "/getIdUtilisateur/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = APP_ROOT + "/utilisateur/getIdUtilisateur/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurDto findByIdUser(
             @Parameter(description = "ID de l'utilisateur", required = true)
             @PathVariable Long id);
@@ -45,7 +45,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Utilisateur mis à jour"),
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
-    @PatchMapping(path = "/updateUtilisateur")
+    @PatchMapping(path = APP_ROOT + "/utilisateur/updateUtilisateur")
     String updateUser(
             @Parameter(description = "Données de l'utilisateur", required = true)
             @RequestBody UtilisateurDto utilisateurDto);
@@ -55,7 +55,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "204", description = "Utilisateur supprimé"),
             @ApiResponse(responseCode = "404", description = "Utilisateur non trouvé")
     })
-    @DeleteMapping(path = "/deleteUtilisateur/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(path = APP_ROOT + "/utilisateur/deleteUtilisateur/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> deleteUser(
             @Parameter(description = "ID de l'utilisateur à supprimer", required = true)
             @PathVariable Long id);
@@ -65,8 +65,8 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "201", description = "Utilisateur créé"),
             @ApiResponse(responseCode = "400", description = "Données invalides")
     })
-    @PostMapping(path = "/createUtilisateur", produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasRole('ADMIN')")
+    @PostMapping(path = APP_ROOT + "/utilisateur/createUtilisateur", produces = MediaType.APPLICATION_JSON_VALUE)
+    //@PreAuthorize("hasRole('ROLE_ADMIN')")
     UtilisateurDto creerUser(
             @Parameter(description = "Données du nouvel utilisateur", required = true)
             @RequestBody UtilisateurDto utilisateurDto);
@@ -76,7 +76,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Utilisateur trouvé"),
             @ApiResponse(responseCode = "404", description = "Utilisateur non trouvé")
     })
-    @GetMapping(path = "/getNameUtilisateur/{name}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = APP_ROOT + "/utilisateur/getNameUtilisateur/{name}", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurDto findByNomUser(
             @Parameter(description = "Nom de l'utilisateur", required = true)
             @PathVariable String name);
@@ -86,7 +86,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Utilisateur trouvé"),
             @ApiResponse(responseCode = "404", description = "Utilisateur non trouvé")
     })
-    @GetMapping(path = "/getEmailUtilisateur/{email}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = APP_ROOT + "/utilisateur/getEmailUtilisateur/{email}", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurDto findByEmailUser(
             @Parameter(description = "Email de l'utilisateur", required = true)
             @PathVariable String email);
@@ -96,7 +96,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Rôle ajouté"),
             @ApiResponse(responseCode = "400", description = "Requête invalide")
     })
-    @PostMapping(path = "/addRolesUser", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = APP_ROOT + "/utilisateur/addRolesUser", produces = MediaType.APPLICATION_JSON_VALUE)
    // @PreAuthorize("hasRole('ADMIN')")
     String ajoutRoleUtilisateur(
             @Parameter(description = "Association utilisateur-rôle", required = true)
@@ -107,7 +107,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Rôle supprimé"),
             @ApiResponse(responseCode = "404", description = "Association non trouvée")
     })
-    @DeleteMapping(path = "/deleteRoleToUser/{idUser}/{idRole}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(path = APP_ROOT + "/deleteRoleToUser/{idUser}/{idRole}", produces = MediaType.APPLICATION_JSON_VALUE)
    // @PreAuthorize("hasRole('ADMIN')")
     String deleteRolesUser(
             @Parameter(description = "ID de l'utilisateur", required = true)
@@ -120,7 +120,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Mot de passe modifié"),
             @ApiResponse(responseCode = "400", description = "Requête invalide")
     })
-    @PostMapping(path = "/changePasswordUtilisateur", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = APP_ROOT + "/utilisateur/changePasswordUtilisateur", produces = MediaType.APPLICATION_JSON_VALUE)
     String modifierModDePasse(
             @Parameter(description = "Données de changement de mot de passe", required = true)
             @RequestBody ChandePasswordDto chandePasswordDto);
@@ -130,7 +130,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Mot de passe réinitialisé"),
             @ApiResponse(responseCode = "404", description = "Utilisateur non trouvé")
     })
-    @GetMapping(path = "/resetPasswordUtilisateur/{login}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = APP_ROOT + "/utilisateur/resetPasswordUtilisateur/{login}", produces = MediaType.APPLICATION_JSON_VALUE)
     String resetPassword(
             @Parameter(description = "Login de l'utilisateur", required = true)
             @PathVariable String login);
@@ -140,7 +140,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Utilisateur trouvé"),
             @ApiResponse(responseCode = "404", description = "Utilisateur non trouvé")
     })
-    @GetMapping(path = "/findByLoginUtilisateur/{login}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = APP_ROOT + "/utilisateur/findByLoginUtilisateur/{login}", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurDto findByLogin(
             @Parameter(description = "Login de l'utilisateur", required = true)
             @PathVariable String login);
@@ -150,7 +150,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Utilisateur courant"),
             @ApiResponse(responseCode = "401", description = "Non authentifié")
     })
-    @GetMapping(path = "/getCurrentUser", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = APP_ROOT + "/utilisateur/getCurrentUser", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurDto getCurrentUser();
 
     @Operation(summary = "Liste les rôles d'un utilisateur", operationId = "getUserRoles")
@@ -158,7 +158,7 @@ public interface UtilisateurApi {
             @ApiResponse(responseCode = "200", description = "Liste des rôles"),
             @ApiResponse(responseCode = "404", description = "Utilisateur non trouvé")
     })
-    @GetMapping(path = "/listRoleToUser/{idUser}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = APP_ROOT + "/listRoleToUser/{idUser}", produces = MediaType.APPLICATION_JSON_VALUE)
     UtilisateurRoleDto listRoleToUser(
             @Parameter(description = "ID de l'utilisateur", required = true)
             @PathVariable Long idUser);

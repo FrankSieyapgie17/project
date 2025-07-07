@@ -61,12 +61,46 @@ logging:
 server:
   port: 8090
 
+app:
+  file-storage:
+    base-dir: ${user.home}/app-uploads # Meilleure pratique pour le stockage
+    max-file-size: 5MB
+    allowed-extensions: ['.jpg', '.jpeg', '.png', '.pdf', '.xlsx']
+
+  upload:
+    resources:
+      storage-path: ${app.file-storage.base-dir}/resources
+      serve-url: /api/files
+      max-size: 2MB
+
+  exports:
+    excel:
+      dir: ${app.file-storage.base-dir}/exports/excel
+      template-dir: classpath:/templates/excel
+    pdf:
+      dir: ${app.file-storage.base-dir}/exports/pdf
+      template-dir: classpath:/templates/pdf
+
+  security:
+    cors:
+      allowed-origins:
+        - "http://localhost:4200"
+        - "https://votre-domaine.com"
+    jwt:
+      secret: ${JWT_SECRET:defaultSecretDevOnly}
+      expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+
 application:
+  upload:
+    resources-server-store: C:\Users\Public\uploads_gestion_stock\
+    resources-server-store-url: http://localhost:8090/uploads_gestion_stock/
   security:
     jwt:
       secret-key: 7c72284b3b5f40527979202b3e3656547945394f3732643a2a212b4a75
       expiration: 86400000 # a day
       refresh-token:
         expiration: 604800000 #7days
+
 
 

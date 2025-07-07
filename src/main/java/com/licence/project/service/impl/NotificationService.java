@@ -16,8 +16,7 @@ public class NotificationService {
         message.setTo(fournisseur.getEmail());
         message.setSubject("Notification de stock");
         String text = String.format("Bonjour %s, <br/> Le produit %s a ateint son seuil. Nous avons besoin d'une livraison",
-               fournisseur.getNomFour(),
-                fournisseur.getProduits().getNom());
+               fournisseur.getNomFour());
         message.setText(text);
         this.javaMailSender.send(message);
     }

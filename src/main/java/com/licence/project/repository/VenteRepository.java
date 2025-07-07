@@ -3,14 +3,17 @@ package com.licence.project.repository;
 import com.licence.project.models.enumeration.StatutVente;
 import com.licence.project.models.Vente;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public interface VenteRepository extends JpaRepository<Vente, Long> {
+@Repository
+public interface VenteRepository extends JpaRepository<Vente, Long>, JpaSpecificationExecutor<Vente> {
 
     List<Vente> findAllByStatut(StatutVente statutVente);
 

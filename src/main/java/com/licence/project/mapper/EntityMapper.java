@@ -1,7 +1,5 @@
 package com.licence.project.mapper;
 
-import org.mapstruct.Mapper;
-
 import java.util.List;
 
 public interface EntityMapper<D, E> {

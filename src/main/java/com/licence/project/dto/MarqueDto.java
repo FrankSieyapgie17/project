@@ -11,7 +11,7 @@ public class MarqueDto {
 
     private Long id;
     private String nomMarque;
-    private boolean actif = false;
+    private boolean actif = true;
     private LocalDateTime dateCreation;
 
 }

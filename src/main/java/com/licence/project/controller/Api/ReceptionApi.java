@@ -10,31 +10,29 @@ import java.util.List;
 
 import static com.licence.project.Utils.Constance.APP_ROOT;
 
-
 @Api(APP_ROOT + "/reception")
-@RequestMapping(path = "/receptions")
 public interface ReceptionApi {
 
-    @GetMapping(path = "/liste", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = APP_ROOT + "/receptions/liste", produces = MediaType.APPLICATION_JSON_VALUE)
     List<ReceptionDto> receptionList();
 
-    @DeleteMapping(path = "/delete/{id}")
+    @DeleteMapping(path = APP_ROOT + "/receptions/delete/{id}")
     void deleteReception(@PathVariable Long id);
 
-    @PostMapping(path = "/create", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = APP_ROOT + "/receptions/create", consumes = MediaType.APPLICATION_JSON_VALUE)
     ReceptionDto creerReception(@RequestBody ReceptionDto receptionDto);
 
 
-    @GetMapping(path = "/get/{id}")
+    @GetMapping(path = APP_ROOT + "/receptions/get/{id}")
     ReceptionDto getByIdReception(@PathVariable Long id);
 
-    @PatchMapping(path = "/addProdToReception/{idRecep}")
+    @PatchMapping(path = APP_ROOT + "/receptions/addProdToReception/{idRecep}")
     ReceptionDto addProdToReception(@PathVariable Long idRecep,@RequestBody ProduitRecuDto produitRecuDto);
 
-    @PatchMapping(path = "/removeProductToReception/{idRecep}/{prodId}")
+    @PatchMapping(path = APP_ROOT + "/receptions/removeProductToReception/{idRecep}/{prodId}")
     String removeProdToReception(@PathVariable Long idRecep,@PathVariable Long prodId);
 
-    @PatchMapping(path = "/reception/{idRecep}/{ProdId}/{newQte}")
+    @PatchMapping(path = APP_ROOT + "/receptions/reception/{idRecep}/{ProdId}/{newQte}")
     ReceptionDto updateQtProdToRecep(@PathVariable Long idRecep,@PathVariable Long ProdId,@PathVariable Integer newQte);
 
 }

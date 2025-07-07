@@ -1,8 +1,10 @@
 package com.licence.project.service.impl;
 
+import com.licence.project.Criteria.FournisseurCriteria;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.Utils.MethodeUtils;
 import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.FournisseurDto;
 import com.licence.project.mapper.FournisseurMapper;
@@ -14,9 +16,11 @@ import com.licence.project.repository.FournisseurRepository;
 import com.licence.project.repository.ProduitsRepository;
 import com.licence.project.service.FournisseurService;
 import com.licence.project.service.LogService;
+import com.licence.project.specification.FournisseurSpecification;
 import com.licence.project.validator.FournisseurValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -44,6 +48,8 @@ public class FournisseurServiceImpl implements FournisseurService {
                 .collect(Collectors.toList());
     }
 
+
+
     @Override
     public FournisseurDto findByEmail(String email) {
         if(!StringUtils.hasLength(email)){
@@ -69,17 +75,29 @@ public class FournisseurServiceImpl implements FournisseurService {
     public String creerFournisseur(FournisseurDto fournisseurDto) {
         List<String> errors = FournisseurValidator.validation(fournisseurDto);
         if(!errors.isEmpty()){
-            log.error("Invalid Client {}", fournisseurDto);
+            log.error("Invalid fournisseur {}", fournisseurDto);
             throw new InvalidEntity("Les informations de ce fournisseur ne sont pas valides", ErrorCodes.INVALID_FOURNISSEUR, errors);
         }
+//
+//        Produits produit = produitsRepository.findById(fournisseurDto.getIdProduit())
+//                .orElseThrow(() -> new EntityNotFoundException("Ce produit est introuvable dans notre système" , ErrorCodes.PRODUCT_NOT_FOUND));
 
-        Produits produit = produitsRepository.findById(fournisseurDto.getProduitsDto().getId())
-                .orElseThrow(() -> new EntityNotFoundException("Ce produit est introuvable dans notre système" , ErrorCodes.PRODUCT_NOT_FOUND));
+        Fournisseur fournis = new Fournisseur();
+        fournis.setEmail(fournisseurDto.getEmail());
+        fournis.setAdresse(fournisseurDto.getAdresse());
+        fournis.setActif(fournisseurDto.isActif());
+        fournis.setContact(fournisseurDto.getContact());
+        fournis.setMontant(fournisseurDto.getMontant());
+        fournis.setPrenom(fournisseurDto.getPrenom());
+        fournis.setNumTel(fournisseurDto.getNumTel());
+        fournis.setVille(fournisseurDto.getVille());
+        fournis.setNomFour(fournisseurDto.getNomFour());
+        fournis.setDateCreation(fournisseurDto.getDateCreation());
+        fournis.setDateDerniereMod(fournisseurDto.getDateDerniereMod());
 
-        fournisseurDto.setProduitsDto(produitsMapper.toDto(produit));
-        Fournisseur fournisseurSaved = fournisseurMapper.toEntity(fournisseurDto);
+        Fournisseur fournisseurSaved = fournis;
         fournisseurMapper.toDto(fournisseurRepository.save(fournisseurSaved));
-       // logService.logAction("la création d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        logService.logAction("la création d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
         return "Utilisateur créé avec succès";
     }
 
@@ -110,6 +128,13 @@ public class FournisseurServiceImpl implements FournisseurService {
         FournisseurDto clientDto = fournisseurMapper.toDto(optional.get());
         return Optional.of(clientDto).orElseThrow(()->
                 new EntityNotFoundException("Le fournisseur dont l'id est " + id + "est introuvable dans la base de données",ErrorCodes.FOURNISSEUR_NOT_FOUND));
+    }
+
+    @Override
+    public List<FournisseurDto> findByCriteria(FournisseurCriteria criteria) {
+        Pageable p = MethodeUtils.findAllByCriteria(criteria.getClassement(), criteria.getTypeClassement(), criteria.getLimite(), criteria);
+        return fournisseurMapper.toDto(
+                fournisseurRepository.findAll(FournisseurSpecification.getSpecification(criteria), p).getContent());
     }
 
 }

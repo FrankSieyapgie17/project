@@ -2,12 +2,10 @@ package com.licence.project.models;
 
 import com.licence.project.models.enumeration.StatutVente;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
@@ -34,9 +32,10 @@ public class Vente {
     private LocalDateTime dateVente;
 
     @Column(name = "statut")
+    @Enumerated(EnumType.STRING)
     private StatutVente statut;
 
-    @OneToMany(mappedBy = "vente", fetch = FetchType.EAGER,cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "vente",cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Set<LigneVente> ligneVentes;
 
     @ManyToOne(fetch = FetchType.EAGER)

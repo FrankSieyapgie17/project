@@ -14,9 +14,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -24,13 +22,10 @@ import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.CorsFilter;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
-import static org.springframework.security.config.Customizer.withDefaults;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
 @EnableWebSecurity
@@ -47,23 +42,25 @@ public class SecurityConfig {
     private final String[] permitUrls = {
             "/gestion_stock_1/auth/**",
             "/loginEtpassword",
-            "/roles/**",
+            "/gestion_stock_1/roles/**",
             "/gestion_stock_1/utilisateur/**",
-            "/fournisseurs/**",
-            "/produits/**",
-            "/gestion_stock_1/categorie/**",
+            "/gestion_stock_1/fournisseurs/**",
+            "/gestion_stock_1/produits/**",
+            "/gestion_stock_1/marque/**",
             "/marque/**",
-            "/receptions/**",
-            "/clients/**",
-            "/ventes/**",
+            "/gestion_stock_1/receptions/**",
+            "/gestion_stock_1/clients/**",
+            "/gestion_stock_1/ventes/**",
             "/v2/api-docs",
             "/v3/api-docs/**",
+            "/uploads_gestion_stock/**",
             "/swagger-resources/**",
             "/configuration/ui",
             "/configuration/security",
             "/swagger-ui.html",
             "/webjars/**",
             "/swagger-ui/**",
+
     };
 
     @Bean

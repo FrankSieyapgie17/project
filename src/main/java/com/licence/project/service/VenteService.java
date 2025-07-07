@@ -1,5 +1,6 @@
 package com.licence.project.service;
 
+import com.licence.project.Criteria.VenteCriteria;
 import com.licence.project.dto.LigneVenteDto;
 import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.dto.VenteDto;
@@ -23,6 +24,8 @@ public interface VenteService {
     VenteDto updateStatusVente(Long idVente, StatutVente statutVente);
     List<LigneVenteDto> findAllLigneVenteByVente(Long idVente);
 
+    List<VenteDto> findVenteByCriteria(VenteCriteria criteria);
+    VenteDto updateVente(VenteDto venteDto);
     void venteProduit(Long id, int quantite);
     VenteDto obtenirId(Long id);
 }

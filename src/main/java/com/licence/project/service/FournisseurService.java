@@ -1,5 +1,6 @@
 package com.licence.project.service;
 
+import com.licence.project.Criteria.FournisseurCriteria;
 import com.licence.project.dto.FournisseurDto;
 import org.springframework.stereotype.Service;
 
@@ -14,4 +15,5 @@ public interface FournisseurService {
     String updateFournisseur(FournisseurDto fournisseurDto);
     void delete(Long  id);
     FournisseurDto obtenirId(Long id);
+    List<FournisseurDto> findByCriteria(FournisseurCriteria criteria);
 }

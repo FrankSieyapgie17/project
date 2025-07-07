@@ -1,5 +1,6 @@
 package com.licence.project.controller;
 
+import com.licence.project.Criteria.VenteCriteria;
 import com.licence.project.controller.Api.VenteApi;
 import com.licence.project.dto.LigneVenteDto;
 import com.licence.project.dto.UtilisateurDto;
@@ -76,5 +77,15 @@ public class VenteController implements VenteApi {
     @Override
     public List<LigneVenteDto> findAllLigneVenteByVente(Long idVente) {
         return venteService.findAllLigneVenteByVente(idVente);
+    }
+
+    @Override
+    public List<VenteDto> findAllVenteByCriteria(VenteCriteria criteria) {
+        return venteService.findVenteByCriteria(criteria);
+    }
+
+    @Override
+    public VenteDto updateVente(VenteDto venteDto) {
+        return venteService.updateVente(venteDto);
     }
 }

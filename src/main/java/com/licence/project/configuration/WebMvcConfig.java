@@ -22,7 +22,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
         String myExternalFilePath = "file:" + applicationProperties.getUpload().getResourcesServerStore();
 
-        registry.addResourceHandler("/uploads_gestion_immobiliere/")
+        registry.addResourceHandler("/uploads_gestion_stock/**")
                 .addResourceLocations(myExternalFilePath);
 
         registry.addResourceHandler("swagger-ui.html")

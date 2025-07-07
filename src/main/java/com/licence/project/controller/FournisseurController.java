@@ -1,5 +1,6 @@
 package com.licence.project.controller;
 
+import com.licence.project.Criteria.FournisseurCriteria;
 import com.licence.project.controller.Api.FournisseurApi;
 import com.licence.project.dto.FournisseurDto;
 import com.licence.project.service.FournisseurService;
@@ -47,5 +48,10 @@ public class FournisseurController implements FournisseurApi {
     @Override
     public FournisseurDto obtenirIdFournisseur(Long id) {
         return fournisseurService.obtenirId(id);
+    }
+
+    @Override
+    public List<FournisseurDto> findAllByCriteria(FournisseurCriteria fournisseurCriteria) {
+        return fournisseurService.findByCriteria(fournisseurCriteria);
     }
 }

@@ -39,7 +39,7 @@ public class CategorieServiceImpl implements CategorieService {
             log.error("Invalid Categorie {}", categorieDto);
             throw new InvalidEntity("Cette catégorie est invalide", ErrorCodes.INVALID_CATEGORIE,errors);
         }
-        //categorieDto.setAgent(serviceUtils.currentUser().getNom());
+        categorieDto.setAgent(serviceUtils.currentUser().getNom());
         return categorieMapper.toDto(categorieRepository.save(categorieMapper.toEntity(categorieDto)));
     }
     @Override
@@ -51,14 +51,11 @@ public class CategorieServiceImpl implements CategorieService {
     }
 
     @Override
-    public CategorieDto obtenirParNom(String nom) {
+    public List<CategorieDto> obtenirParNom(String nom) {
         if(!StringUtils.hasLength(nom)){
             log.error("Cette categorie est introuvable");
         }
-
-        return categorieRepository.findByNomCat(nom).
-                map(categorieMapper::toDto).orElseThrow(()->
-                        new EntityNotFoundException("La catégorie dont le nom est " + nom + "est introuvable",ErrorCodes.CATEGORIE_NOT_FOUND));
+        return categorieMapper.toDto(categorieRepository.findByNomCat(nom));
     }
 
     @Override
@@ -81,5 +78,13 @@ public class CategorieServiceImpl implements CategorieService {
         } else {
             categorieRepository.deleteById(id);
         }
+    }
+
+    @Override
+    public List<CategorieDto> findByAgent(String agent) {
+        if(!StringUtils.hasLength(agent)){
+            log.error("Aucune Categorie n'a été enresgistrée par par " + agent, ErrorCodes.CATEGORIE_NOT_FOUND);
+        }
+        return categorieMapper.toDto(categorieRepository.findByAgent(agent));
     }
 }

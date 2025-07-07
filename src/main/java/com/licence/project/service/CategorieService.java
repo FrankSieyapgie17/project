@@ -8,7 +8,9 @@ public interface CategorieService {
     List<CategorieDto> findAll();
     CategorieDto create(CategorieDto categorieDto);
     String updateCategorie(CategorieDto categorieDto);
-    CategorieDto obtenirParNom(String nom);
+    List<CategorieDto> obtenirParNom(String nom);
     CategorieDto obtenirById(Long id);
     void deleteCategorie(Long id);
+    List<CategorieDto> findByAgent(String agent);
+
 }

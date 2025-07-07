@@ -1,5 +1,6 @@
 package com.licence.project.controller;
 
+import com.licence.project.Criteria.ProduitCriteria;
 import com.licence.project.controller.Api.ProduitsApi;
 import com.licence.project.dto.CmdClientDto;
 import com.licence.project.dto.ProduitsDto;
@@ -62,5 +63,8 @@ public class ProduitsController implements ProduitsApi {
         return produitsService.findProduitByMarque(nomMarque);
     }
 
-
+    @Override
+    public List<ProduitsDto> findAllProduitByCriteria(ProduitCriteria criteria) {
+        return produitsService.findByCriteria(criteria);
+    }
 }

@@ -1,5 +1,6 @@
 package com.licence.project.service;
 
+import com.licence.project.Criteria.ClientCriteria;
 import com.licence.project.dto.ClientDto;
 import com.licence.project.dto.UtilisateurDto;
 import org.springframework.stereotype.Service;
@@ -14,4 +15,5 @@ public interface ClientService {
     String updateCLient(ClientDto clientDto);
     void delete(Long  id);
     ClientDto obtenirId(Long id);
+    List<ClientDto> findByCriteria(ClientCriteria clientCriteria);
 }

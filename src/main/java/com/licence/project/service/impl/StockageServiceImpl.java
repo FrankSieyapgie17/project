@@ -1,12 +1,12 @@
 package com.licence.project.service.impl;
 
+import com.licence.project.Criteria.StockCriteria;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
-import com.licence.project.Exception.InvalidOperationException;
+import com.licence.project.Utils.MethodeUtils;
 import com.licence.project.dto.StockageDto;
 import com.licence.project.mapper.StockageMapper;
-import com.licence.project.models.LigneVente;
 import com.licence.project.models.Produits;
 import com.licence.project.models.Stockage;
 import com.licence.project.models.enumeration.TypeStock;
@@ -15,14 +15,15 @@ import com.licence.project.repository.ProduitsRepository;
 import com.licence.project.repository.StockageRepository;
 import com.licence.project.service.ProduitService;
 import com.licence.project.service.StockageService;
+import com.licence.project.specification.StockSpecification;
 import com.licence.project.validator.StockageValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigInteger;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -64,7 +65,7 @@ public class StockageServiceImpl implements StockageService {
 
     @Override
     public StockageDto addCorrection(StockageDto stockageDto) {
-        return entreeStock(stockageDto, TypeStock.CORERECT_PLUS);
+        return entreeStock(stockageDto, TypeStock.CORRECT_PLUS);
     }
 
     @Override
@@ -113,6 +114,13 @@ public class StockageServiceImpl implements StockageService {
         return stockageRepository.findByProduits(produits).orElseGet(() -> stockageRepository.save(stockage));
     }
 
+    @Override
+    public List<StockageDto> findByCriteria(StockCriteria criteria) {
+        Pageable p = MethodeUtils.findAllByCriteria(criteria.getClassement(), criteria.getTypeClassement(), criteria.getLimite(), criteria);
+        return stockageMapper.toDto(
+                stockageRepository.findAll(StockSpecification.getSpecification(criteria), p).getContent());
+    }
+
     private StockageDto entreeStock (StockageDto stockageDto ,TypeStock typeStock){
         List<String> errorStock = StockageValidator.validation(stockageDto);
         if(!errorStock.isEmpty()) {
@@ -133,7 +141,7 @@ public class StockageServiceImpl implements StockageService {
             throw new InvalidEntity("Ce stock n'est pas valide", ErrorCodes.INVALID_STOCK, errorStock);
         }
 
-        Long idProduit = stockageDto.getProduitsDto().getId();
+        Long idProduit = stockageDto.getProduits().getId();
         BigInteger stockActuel = stockageRepository.stockProduits(idProduit);
 
         Produits produit = produitsRepository.findById(idProduit)

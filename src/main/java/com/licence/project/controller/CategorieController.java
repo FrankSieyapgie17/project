@@ -31,7 +31,7 @@ public class CategorieController implements CategorieApi {
     }
 
     @Override
-    public CategorieDto findByNomClientCategorie(String nom) {
+    public List<CategorieDto> findByNomClientCategorie(String nom) {
         return categorieService.obtenirParNom(nom);
     }
 
@@ -43,5 +43,10 @@ public class CategorieController implements CategorieApi {
     @Override
     public void deleteCategorie(Long id) {
         categorieService.deleteCategorie(id);
+    }
+
+    @Override
+    public List<CategorieDto> findByAgent(String agent) {
+        return categorieService.findByAgent(agent);
     }
 }

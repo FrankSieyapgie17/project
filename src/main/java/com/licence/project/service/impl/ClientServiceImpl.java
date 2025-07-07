@@ -1,8 +1,10 @@
 package com.licence.project.service.impl;
 
+import com.licence.project.Criteria.ClientCriteria;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
+import com.licence.project.Utils.MethodeUtils;
 import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.ClientDto;
 import com.licence.project.dto.LogDto;
@@ -14,9 +16,12 @@ import com.licence.project.models.Log;
 import com.licence.project.repository.ClientRepository;
 import com.licence.project.service.ClientService;
 import com.licence.project.service.LogService;
+import com.licence.project.specification.ClientSpecification;
+import com.licence.project.specification.MarqueSpecification;
 import com.licence.project.validator.ClientValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -104,5 +109,12 @@ public class ClientServiceImpl implements ClientService {
         return clientRepository.findById(id)
                 .map(clientMapper::toDto).orElseThrow(() ->
                         new EntityNotFoundException("Le client dont l'id est " + id + "est introuvable dans la base de données", ErrorCodes.CLIENT_NOT_FOUND));
+    }
+
+    @Override
+    public List<ClientDto> findByCriteria(ClientCriteria criteria) {
+        Pageable p = MethodeUtils.findAllByCriteria(criteria.getClassement(), criteria.getTypeClassement(), criteria.getLimite(), criteria);
+        return clientMapper.toDto(
+                clientRepository.findAll(ClientSpecification.getSpecification(criteria), p).getContent());
     }
 }

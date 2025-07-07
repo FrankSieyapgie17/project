@@ -1,15 +1,23 @@
 package com.licence.project.service.impl;
 
+import com.licence.project.Criteria.MarqueCriteria;
 import com.licence.project.Exception.EntityNotFoundException;
 import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.Exception.InvalidOperationException;
+import com.licence.project.Utils.MethodeUtils;
 import com.licence.project.dto.MarqueDto;
 import com.licence.project.mapper.MarqueMapper;
+import com.licence.project.models.Marque;
 import com.licence.project.repository.MarqueRepository;
+import com.licence.project.service.LogService;
 import com.licence.project.service.MarqueService;
+import com.licence.project.service.UtilisateurService;
+import com.licence.project.specification.FournisseurSpecification;
+import com.licence.project.specification.MarqueSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -23,6 +31,8 @@ import java.util.stream.Collectors;
 public class MarqueServiceImpl implements MarqueService {
     private final MarqueRepository marqueRepository;
     private final MarqueMapper marqueMapper;
+    private final UtilisateurService utilisateurService;
+    private final LogService logService;
 
     @Override
     public MarqueDto findByNom(String nom) {
@@ -31,7 +41,7 @@ public class MarqueServiceImpl implements MarqueService {
             throw new EntityNotFoundException("", ErrorCodes.MARQUE_NOT_FOUND);
         }
         return marqueRepository.findByNomMarque(nom).map(marqueMapper::toDto)
-                .orElseThrow(() -> new EntityNotFoundException("", ErrorCodes.MARQUE_NOT_FOUND));
+                .orElseThrow(() -> new EntityNotFoundException("Aucune marque avec ce nom n'existe dans notre système", ErrorCodes.MARQUE_NOT_FOUND));
     }
 
     @Override
@@ -58,6 +68,7 @@ public class MarqueServiceImpl implements MarqueService {
             throw new EntityNotFoundException("id not found", ErrorCodes.MARQUE_NOT_FOUND);
         }
         marqueRepository.deleteById(id);
+        logService.logAction("Suppression de marque", "Suppression", "Table Marque", utilisateurService.getCurrentUser());
         return "Marque supprimée avec sucès";
     }
 
@@ -66,6 +77,7 @@ public class MarqueServiceImpl implements MarqueService {
         if(marqueDto.getId() != null) {
             marqueMapper.toDto(marqueRepository.save(marqueMapper.toEntity(marqueDto)));
         }
+        logService.logAction("Modification de la larque", "Modification", "Table Marque", utilisateurService.getCurrentUser());
         return "Marque mis à jour avec  succes";
     }
 
@@ -76,7 +88,19 @@ public class MarqueServiceImpl implements MarqueService {
             log.error("Invalid Marque {}", marqueDto);
             throw new InvalidEntity("Cette marque est invalide", ErrorCodes.INVALID_MARQUE,errors);
         }
-        marqueMapper.toDto(marqueRepository.save(marqueMapper.toEntity(marqueDto)));
+        Marque marque = new Marque();
+        marque.setNomMarque(marqueDto.getNomMarque());
+        marque.setActif(marqueDto.isActif());
+        marqueMapper.toDto(marqueRepository.save(marque));
+
+        logService.logAction("Création d'une nouvelle marque", "Création", "Table Marque", utilisateurService.getCurrentUser());
         return "Marque crée avec succes";
+    }
+
+    @Override
+    public List<MarqueDto> findByCriteria(MarqueCriteria criteria) {
+        Pageable p = MethodeUtils.findAllByCriteria(criteria.getClassement(), criteria.getTypeClassement(), criteria.getLimite(), criteria);
+        return marqueMapper.toDto(
+                marqueRepository.findAll(MarqueSpecification.getSpecification(criteria), p).getContent());
     }
 }

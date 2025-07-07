@@ -15,11 +15,11 @@ public class FournisseurValidator {
             errors.add("Veuiller enregistrer le nom du fournisseur");
             errors.add("Veuiller enregistrer le prenom de ce fournisseur");
             errors.add("Veuiller enregistrer l'adresse mail de ce fournisseur");
-            errors.add("Veuiller enregistrer les informations relatives à l'adresse");
             errors.add("Veuiller enregistrer l'adresse de ce fournisseur");
             errors.add("Veuiller enregistrer le numero de téléphone de ce fournisseur");
             errors.add("Veuiller enegistrer la ville de ce fournisseur");
             errors.add("Veuiller enregistrer le contact de ce fournisseur");
+         //   errors.add("Veuillez enregistrer le produit que ce founisseur fournit ");
             return errors;
         }
 
@@ -44,6 +44,10 @@ public class FournisseurValidator {
             if(!StringUtils.hasLength(fournisseurDto.getContact())){
                 errors.add("Veuiller enregistrer le contact de ce fournisseur");
             }
+
+//            if(fournisseurDto.getIdProduit() == null){
+//                errors.add("Veuillez enregistrer le produit que ce founisseur fournit ");
+//            }
         return errors;
     }
 }

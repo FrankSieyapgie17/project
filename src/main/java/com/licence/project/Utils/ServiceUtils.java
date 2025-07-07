@@ -17,7 +17,7 @@ public class ServiceUtils {
 
     public Utilisateur currentUser() {
         final String email = SecurityUtils.getCurrentUserLogin();
-        Optional<Utilisateur> currentUser = utilisateurRepository.findByEmail(email);
+        Optional<Utilisateur> currentUser = utilisateurRepository.findByLogin(email);
         return currentUser.orElse(null);
     }
 }

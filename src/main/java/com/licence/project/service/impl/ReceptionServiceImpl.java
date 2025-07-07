@@ -116,8 +116,8 @@ public class ReceptionServiceImpl implements ReceptionService {
             produit.setQuantite(quantitySaved);
 
             StockageDto stockageDto = new StockageDto();
-            stockageDto.setProduitsDto(savedDto.getProduitsDto());
-            stockageDto.setReceptionDto(receptionDto);
+            stockageDto.setProduits(savedDto.getProduitsDto());
+            stockageDto.setReception(receptionDto);
             stockageDto.setTypeStock(TypeStock.ENTREE);
             stockageDto.setSourceStock(SourceStock.Fournisseur);
             stockageDto.setQuantite(quantitySaved);
@@ -200,7 +200,7 @@ public class ReceptionServiceImpl implements ReceptionService {
 
         // ajout d'un mouvement negatif
         StockageDto correction = new StockageDto();
-        correction.setProduitsDto(produitsMapper.toDto(produit));
+        correction.setProduits(produitsMapper.toDto(produit));
         correction.setQuantite(quantiteRetiree);
         stockageService.movCorrection(correction);
 
@@ -254,7 +254,7 @@ public class ReceptionServiceImpl implements ReceptionService {
         */
             // stock pas encore mis à jour apres la modification de la quantité d'un produit
         StockageDto correction = new StockageDto();
-        correction.setProduitsDto(produitsMapper.toDto(produitRecu.getProduits()));
+        correction.setProduits(produitsMapper.toDto(produitRecu.getProduits()));
         correction.setQuantite(difference);
         if (difference > 0) {
             stockageService.addCorrection(correction);
@@ -279,7 +279,7 @@ public class ReceptionServiceImpl implements ReceptionService {
         List<ProduitsRecu> prodRecu = produitsRecuRepository.findAllPrduitsById(idRecept);
         prodRecu.forEach(prod -> {
             StockageDto stockageDto = StockageDto.builder()
-                    .produitsDto(produitsMapper.toDto(prod.getProduits()))
+                    .produits(produitsMapper.toDto(prod.getProduits()))
                     .sourceStock(SourceStock.Fournisseur)
                     .typeStock(TypeStock.ENTREE)
                     .quantite(prod.getQuantite())
@@ -291,7 +291,7 @@ public class ReceptionServiceImpl implements ReceptionService {
 
     private void updateStockagePourProduitAjoute(ProduitsRecu produitRecu) {
         StockageDto stockageDto = StockageDto.builder()
-                .produitsDto(produitsMapper.toDto(produitRecu.getProduits()))
+                .produits(produitsMapper.toDto(produitRecu.getProduits()))
                 .sourceStock(SourceStock.Fournisseur)
                 .typeStock(TypeStock.ENTREE)
                 .quantite(produitRecu.getQuantite())

@@ -25,7 +25,7 @@ public class ProduitsValidator {
         if (!StringUtils.hasLength(produitsDto.getNom())) {
             errors.add("Veuillez enregistrer le nom du produit");
         }
-        if (produitsDto.getMarque() == null) {
+        if (produitsDto.getMarqueId() == null) {
             errors.add("Veuillez enregistrer la marque à laquelle appartient ce produit");
         }
         //if (!StringUtils.hasLength(produitsDto.getPhoto())) {
@@ -41,7 +41,7 @@ public class ProduitsValidator {
             errors.add("Veuillez entrer la quantité de produits");
         }
 
-        if(produitsDto.getCategorieDto() == null) {
+        if(produitsDto.getCategorieId() == null) {
             errors.add("Veuillez selectionner une catégorie");
         }
 

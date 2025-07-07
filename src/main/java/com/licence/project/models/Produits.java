@@ -55,11 +55,11 @@ public class Produits {
     @Column(name = "prix_achat", nullable = false)
     private int prixAchat;
 
-    @Column(name = "photo")
-    private String photo;
+    @Column(name = "image", nullable = false)
+    private String image;
 
     @Column(name = "status", nullable = false)
-    private boolean actif = false;
+    private boolean actif = true;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "categorie_id")

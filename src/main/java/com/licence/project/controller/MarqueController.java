@@ -1,6 +1,7 @@
 package com.licence.project.controller;
 
 
+import com.licence.project.Criteria.MarqueCriteria;
 import com.licence.project.controller.Api.MarqueApi;
 import com.licence.project.dto.MarqueDto;
 import com.licence.project.service.MarqueService;
@@ -42,5 +43,10 @@ public class MarqueController implements MarqueApi {
     @Override
     public String addMarque(MarqueDto marqueDto) {
         return marqueService.add(marqueDto);
+    }
+
+    @Override
+    public List<MarqueDto> findAllByCriteria(MarqueCriteria marqueCriteria) {
+        return marqueService.findByCriteria(marqueCriteria);
     }
 }
