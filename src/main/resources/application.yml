@@ -38,20 +38,21 @@ spring:
         default-page-size: 20
 
   mail:
-    host: smtp.gmail.com  # Serveur SMTP (Gmail, Outlook, etc.)
-    port: 587             # Port SMTP avec STARTTLS
-    username: votre-email@gmail.com  # Votre adresse email
-    password: votre-mot-de-passe     # Mot de passe ou app password
+    host: smtp.gmail.com
+    port: 587
+    username: crespofrank04@gmail.com
+    password: fqwladjzcttmnwjz   # Mot de passe ou app password
     properties:
       mail:
         smtp:
           auth: true                    # Authentification requise
           starttls:
             enable: true               # Activation du chiffrement STARTTLS
-          connectiontimeout: 60000      # Timeout de connexion (ms)
-          timeout: 3000                # Timeout général (ms)
-          writetimeout: 60000           # Timeout d'écriture (ms)
+#          connectiontimeout: 60000      # Timeout de connexion (ms)
+#          timeout: 3000                # Timeout général (ms)
+#          writetimeout: 60000
     default-encoding: UTF-8
+    protocol: smtp
 
 logging:
   level:

@@ -19,7 +19,9 @@ public class UtilisateurDto {
     private String email;
     private String password;
     private String image;
+    private String extension;
+    private byte[] byteImage;
     private String tel;
-
+    private LocalDateTime updateDate;
     private Set<RolesDto> roles;
 }

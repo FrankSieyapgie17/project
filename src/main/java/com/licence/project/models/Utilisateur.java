@@ -44,7 +44,7 @@ public class Utilisateur {
     @Column(name = "téléphone")
     private String tel;
 
-    @Column(name = "image", nullable = false)
+    @Column(name = "image")
     private String image;
 
     @CreatedDate

@@ -1,6 +1,5 @@
 package com.licence.project.service.impl;
 
-import com.licence.project.dto.LogDto;
 import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.mapper.LogMapper;
 import com.licence.project.models.Log;
@@ -17,11 +16,12 @@ public class LogServiceImpl implements LogService {
     private final LogMapper logMapper;
 
     @Override
-    public void logAction(String message, String action, String source, UtilisateurDto utilisateurDto) {
+    public Log logAction(String message, String action, String source, UtilisateurDto utilisateurDto) {
 
         Log logent = new Log();
 
         logMapper.toDto(logRepository.save(logent));
+        return  logent;
     }
 
     @Override

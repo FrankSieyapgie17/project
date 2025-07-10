@@ -33,7 +33,7 @@ public class Fournisseur {
     @Column(name = "email", unique = true)
     private String email;
     @Column(name = "statut")
-    private boolean actif = false;
+    private boolean actif = true;
     @Column(name = "montant")
     private int montant;
     @Column(name = "adresse", nullable = false)
@@ -50,6 +50,8 @@ public class Fournisseur {
     @LastModifiedDate
     @Column(name = "last_modification")
     private LocalDateTime dateDerniereMod;
+
+
 
 //    @ManyToOne(fetch = FetchType.LAZY)
 //    @JoinColumn(name = "produits_id")

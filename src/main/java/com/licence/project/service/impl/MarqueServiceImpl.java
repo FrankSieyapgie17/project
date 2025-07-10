@@ -8,7 +8,9 @@ import com.licence.project.Exception.InvalidOperationException;
 import com.licence.project.Utils.MethodeUtils;
 import com.licence.project.dto.MarqueDto;
 import com.licence.project.mapper.MarqueMapper;
+import com.licence.project.models.Log;
 import com.licence.project.models.Marque;
+import com.licence.project.repository.LogRepository;
 import com.licence.project.repository.MarqueRepository;
 import com.licence.project.service.LogService;
 import com.licence.project.service.MarqueService;
@@ -23,6 +25,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -33,6 +36,7 @@ public class MarqueServiceImpl implements MarqueService {
     private final MarqueMapper marqueMapper;
     private final UtilisateurService utilisateurService;
     private final LogService logService;
+    private final LogRepository logRepository;
 
     @Override
     public MarqueDto findByNom(String nom) {
@@ -68,7 +72,8 @@ public class MarqueServiceImpl implements MarqueService {
             throw new EntityNotFoundException("id not found", ErrorCodes.MARQUE_NOT_FOUND);
         }
         marqueRepository.deleteById(id);
-        logService.logAction("Suppression de marque", "Suppression", "Table Marque", utilisateurService.getCurrentUser());
+        Log loggeur = logService.logAction("Suppression de marque", "Suppression", "Table Marque", utilisateurService.getCurrentUser());
+        logRepository.save(loggeur);
         return "Marque supprimée avec sucès";
     }
 
@@ -77,7 +82,8 @@ public class MarqueServiceImpl implements MarqueService {
         if(marqueDto.getId() != null) {
             marqueMapper.toDto(marqueRepository.save(marqueMapper.toEntity(marqueDto)));
         }
-        logService.logAction("Modification de la larque", "Modification", "Table Marque", utilisateurService.getCurrentUser());
+        Log loggeur = logService.logAction("Modification de la larque", "Modification", "Table Marque", utilisateurService.getCurrentUser());
+        logRepository.save(loggeur);
         return "Marque mis à jour avec  succes";
     }
 
@@ -93,7 +99,8 @@ public class MarqueServiceImpl implements MarqueService {
         marque.setActif(marqueDto.isActif());
         marqueMapper.toDto(marqueRepository.save(marque));
 
-        logService.logAction("Création d'une nouvelle marque", "Création", "Table Marque", utilisateurService.getCurrentUser());
+        Log loggeur = logService.logAction("Création d'une nouvelle marque", "Création", "Table Marque", utilisateurService.getCurrentUser());
+        logRepository.save(loggeur);
         return "Marque crée avec succes";
     }
 

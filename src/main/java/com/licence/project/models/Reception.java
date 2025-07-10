@@ -29,9 +29,14 @@ public class Reception {
     @Column(name = "date_reception")
     private LocalDateTime dateReception;
 
+    @OneToMany(mappedBy = "reception", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProduitsRecu> produitsRecus ;
+
+
     @ManyToOne(fetch = FetchType.EAGER,cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "fournisseur_id")
     private Fournisseur fournisseur;
+
 
 
 }

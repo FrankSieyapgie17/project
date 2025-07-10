@@ -2,6 +2,7 @@ package com.licence.project.controller.Api;
 
 import com.licence.project.Criteria.FournisseurCriteria;
 import com.licence.project.dto.FournisseurDto;
+import com.licence.project.dto.FournisseurRapportDto;
 import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,4 +37,7 @@ public interface FournisseurApi {
 
     @PostMapping(path = APP_ROOT + "/fournisseurs/findByCriteria")
     List<FournisseurDto> findAllByCriteria(@RequestBody FournisseurCriteria fournisseurCriteria);
+
+    @GetMapping(path = APP_ROOT + "fournisseurs/getRapport")
+    List<FournisseurRapportDto> genererRapports(@RequestParam(required = false) String nom);
 }

@@ -3,6 +3,7 @@ package com.licence.project.controller;
 import com.licence.project.Criteria.FournisseurCriteria;
 import com.licence.project.controller.Api.FournisseurApi;
 import com.licence.project.dto.FournisseurDto;
+import com.licence.project.dto.FournisseurRapportDto;
 import com.licence.project.service.FournisseurService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,5 +54,10 @@ public class FournisseurController implements FournisseurApi {
     @Override
     public List<FournisseurDto> findAllByCriteria(FournisseurCriteria fournisseurCriteria) {
         return fournisseurService.findByCriteria(fournisseurCriteria);
+    }
+
+    @Override
+    public List<FournisseurRapportDto> genererRapports(String nom) {
+        return fournisseurService.genererRapports(nom);
     }
 }

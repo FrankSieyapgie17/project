@@ -47,7 +47,7 @@ public class SecurityConfig {
             "/gestion_stock_1/fournisseurs/**",
             "/gestion_stock_1/produits/**",
             "/gestion_stock_1/marque/**",
-            "/marque/**",
+            "/gestion_stock_1/ressource/**",
             "/gestion_stock_1/receptions/**",
             "/gestion_stock_1/clients/**",
             "/gestion_stock_1/ventes/**",

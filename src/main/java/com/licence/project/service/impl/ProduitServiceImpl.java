@@ -13,10 +13,7 @@ import com.licence.project.dto.VenteDto;
 import com.licence.project.mapper.CmdClientMapper;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.VenteMapper;
-import com.licence.project.models.Categorie;
-import com.licence.project.models.Marque;
-import com.licence.project.models.Produits;
-import com.licence.project.models.Stockage;
+import com.licence.project.models.*;
 import com.licence.project.models.enumeration.SourceStock;
 import com.licence.project.models.enumeration.TypeStock;
 import com.licence.project.repository.*;
@@ -56,6 +53,7 @@ public class ProduitServiceImpl implements ProduitService {
     private final MarqueRepository marqueRepository;
     private final UtilisateurService utilisateurService;
     private final LogService logService;
+    private final LogRepository logRepository;
     private final ApplicationProperties applicationProperties;
 
     @Override
@@ -81,7 +79,8 @@ public class ProduitServiceImpl implements ProduitService {
             throw new InvalidOperationException("Le produit dont l'identifiant est" + id + "est introuvable");
         }
         this.produitsRepository.deleteById(id);
-        logService.logAction("Produits supprimés","Supression","Table Produit", utilisateurService.getCurrentUser());
+        Log logguer = logService.logAction("Produits supprimés","Supression","Table Produit", utilisateurService.getCurrentUser());
+        logRepository.save(logguer);
         return "Produit supprimé avec succès";
     }
 
@@ -91,7 +90,8 @@ public class ProduitServiceImpl implements ProduitService {
             addImage(produitsDto);
         produitsMapper.toDto(produitsRepository.save(produitsMapper.toEntity(produitsDto)));
         }
-        logService.logAction("Modification Produit","Modification","Table Produit", utilisateurService.getCurrentUser());
+        Log loggeur = logService.logAction("Modification Produit","Modification","Table Produit", utilisateurService.getCurrentUser());
+        logRepository.save(loggeur);
         return "Mise à jour effectuée avec succès";
     }
 
@@ -125,7 +125,8 @@ public class ProduitServiceImpl implements ProduitService {
         stockageInitial.setTypeStock(TypeStock.CREATION);
         stockageInitial.setSourceStock(SourceStock.CREATION);
         stockageRepository.save(stockageInitial);
-        logService.logAction("Enregistrement Produit","Création","Table Produit", utilisateurService.getCurrentUser());
+        Log loggeur = logService.logAction("Enregistrement Produit","Création","Table Produit", utilisateurService.getCurrentUser());
+        logRepository.save(loggeur);
         return produitsMapper.toDto(produitEnregistre);
     }
 

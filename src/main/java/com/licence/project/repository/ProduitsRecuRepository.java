@@ -20,4 +20,6 @@ public interface ProduitsRecuRepository extends JpaRepository<ProduitsRecu,Long>
     @Query("SELECT COUNT(pr) > 0 FROM ProduitsRecu pr WHERE pr.reception.id = :idReception AND pr.produits.id = :idProduit")
     boolean existsByReceptionAndProduit(@Param("idReception") Long idReception, @Param("idProduit") Long idProduit);
 
+    @Query("SELECT pr FROM ProduitsRecu pr WHERE pr.reception.id = :idReception")
+    List<ProduitsRecu> findByReceptionId(@Param("idReception") Long idReception);
 }

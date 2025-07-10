@@ -96,7 +96,6 @@ public class VenteServiceImpl implements VenteService {
     @Override
     @Transactional
     public String creerVente(VenteDto venteDto) {
-        System.out.println(venteDto.toString());
             List<String> errorsVente = VenteValidator.validation(venteDto);
             if (!errorsVente.isEmpty()) {
                 log.error("Cette vente n'est pas valide");

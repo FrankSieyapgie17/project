@@ -5,10 +5,8 @@ import com.licence.project.Exception.ErrorCodes;
 import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.Exception.InvalidOperationException;
 import com.licence.project.Utils.ServiceUtils;
-import com.licence.project.dto.ChandePasswordDto;
-import com.licence.project.dto.RolesDto;
-import com.licence.project.dto.UtilisateurDto;
-import com.licence.project.dto.UtilisateurRoleDto;
+import com.licence.project.configuration.ApplicationProperties;
+import com.licence.project.dto.*;
 import com.licence.project.mapper.RolesMapper;
 import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.models.Utilisateur;
@@ -23,9 +21,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.licence.project.Utils.MethodeUtils.getPrefixDocumentByDate;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +41,7 @@ public class UtilisateurServiceImpl implements UtilisateurService {
     private final PasswordEncoder passwordEncoder;
     private final ServiceUtils serviceUtils;
     private final LogService logService;
+    private final ApplicationProperties applicationProperties;
 
     @Override
     public List<UtilisateurDto> utilisateurList() {
@@ -71,14 +74,10 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         if (dto == null || dto.getId() == null) {
             throw new InvalidOperationException("Le DTO ou l'ID ne peut pas être null");
         }
+        addImage(dto);
         Utilisateur user = utilisateurRepository.findById(dto.getId())
                 .orElseThrow(() -> new EntityNotFoundException("Utilisateur non trouvé", ErrorCodes.UTILISATEUR_NOT_FOUND));
 
-      /*  if (dto.getEmail() == null || dto.getEmail().isBlank()) {
-            throw new IllegalArgumentException("Email invalide");
-        }
-
-       */
 
         user.setEmail(dto.getEmail());
         user.setTel(dto.getTel());
@@ -108,8 +107,8 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         if (userAlreadyExist(utilisateurDto.getEmail())) {
             throw new InvalidEntity("Cet email exite déjà dans la BD", ErrorCodes.UTILISATEUR_ALREADY_EXITS, errors);
         }
-
         utilisateurDto.setPassword(passwordEncoder.encode(utilisateurDto.getPassword()));
+        addImage(utilisateurDto);
         logService.logAction("Ajout d'un utilisateur","create","table utilisateur", utilisateurMapper.toDto(serviceUtils.currentUser()));
 
         return utilisateurMapper.toDto(utilisateurRepository.save(utilisateurMapper.toEntity(utilisateurDto)));
@@ -195,7 +194,23 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         return utilisateurMapper.toDto(serviceUtils.currentUser());
     }
 
+    public void addImage( UtilisateurDto utilisateurDto) {
+        String prefixe = getPrefixDocumentByDate();
+        String fileStore = applicationProperties.getUpload().getResourcesServerStore() + prefixe + "_" + utilisateurDto.getExtension();
+        String fileUrl = applicationProperties.getUpload().getResourcesServerStoreUrl() + prefixe + "_" + utilisateurDto.getExtension();
+        if (utilisateurDto.getByteImage()!= null) {
+            try (FileOutputStream fileOutputStream = new FileOutputStream(fileStore)) {
 
+                // a ce niveau on  reconstruire l'image puis on enregistre
+
+                fileOutputStream.write(utilisateurDto.getByteImage());
+                utilisateurDto.setImage(fileUrl);
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
 
 

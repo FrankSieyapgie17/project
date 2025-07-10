@@ -17,8 +17,8 @@ public class MailConfig {
         mailSender.setHost("smtp.gmail.com");
         mailSender.setPort(587);
 
-        mailSender.setUsername("miraboyayo@gmail.com");
-        mailSender.setPassword("zngx ytpx ycfa hhwa");
+        mailSender.setUsername("crespofrank04@gmail.com");
+        mailSender.setPassword("fqwladjzcttmnwjz");
 
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");

@@ -43,23 +43,20 @@ public class RolesServiceImpl implements RolesServcie {
     }
 
     @Override
-    public void deleteRole(Long id) {
-        if(id == null){
+    public void deleteRole(Long idRole) {
+        if(idRole == null){
             log.error("Role Introuvable");
             return ;
         }
-        this.rolesRepository.deleteById(id);
+        this.rolesRepository.deleteById(idRole);
     }
 
     @Override
-    public RolesDto findById(Long id) {
-        if (id == null) {
-            log.warn("Le role dont l'ID est ", + id + "est introuvable");
+    public RolesDto findById(Long idRole) {
+        if (idRole == null) {
+            log.warn("Le role dont l'ID est ", + idRole + "est introuvable");
             return null;
-        }
-       Optional<Roles> role = rolesRepository.findById(id);
-        RolesDto rolesDto = rolesMapper.toDto(role.get());
-        return Optional.of(rolesDto).orElseThrow(() -> new EntityNotFoundException("Le role dont l'ID est " + id + "est introuvable"));
+        }return rolesRepository.findById(idRole).map(rolesMapper::toDto).orElseThrow(() -> new EntityNotFoundException("Le role dont l'ID est " + idRole + "est introuvable"));
     }
 }
 

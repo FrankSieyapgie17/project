@@ -7,13 +7,14 @@ import com.licence.project.Exception.InvalidEntity;
 import com.licence.project.Utils.MethodeUtils;
 import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.FournisseurDto;
+import com.licence.project.dto.FournisseurRapportDto;
+import com.licence.project.dto.ProduitRecuDto;
+import com.licence.project.dto.ReceptionDto;
 import com.licence.project.mapper.FournisseurMapper;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.UtilisateurMapper;
-import com.licence.project.models.Fournisseur;
-import com.licence.project.models.Produits;
-import com.licence.project.repository.FournisseurRepository;
-import com.licence.project.repository.ProduitsRepository;
+import com.licence.project.models.*;
+import com.licence.project.repository.*;
 import com.licence.project.service.FournisseurService;
 import com.licence.project.service.LogService;
 import com.licence.project.specification.FournisseurSpecification;
@@ -24,6 +25,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -35,11 +38,14 @@ public class FournisseurServiceImpl implements FournisseurService {
 
     private final FournisseurRepository fournisseurRepository;
     private final FournisseurMapper fournisseurMapper;
+    private final ReceptionRepository receptionRepository;
+    private final ProduitsRecuRepository produitsRecuRepository;
     private final ServiceUtils serviceUtils;
     private final UtilisateurMapper utilisateurMapper;
     private final LogService logService;
     private final ProduitsRepository produitsRepository;
     private final ProduitsMapper produitsMapper;
+    private final LogRepository logRepository;
 
     @Override
     public List<FournisseurDto> fournisseurList() {
@@ -78,9 +84,6 @@ public class FournisseurServiceImpl implements FournisseurService {
             log.error("Invalid fournisseur {}", fournisseurDto);
             throw new InvalidEntity("Les informations de ce fournisseur ne sont pas valides", ErrorCodes.INVALID_FOURNISSEUR, errors);
         }
-//
-//        Produits produit = produitsRepository.findById(fournisseurDto.getIdProduit())
-//                .orElseThrow(() -> new EntityNotFoundException("Ce produit est introuvable dans notre système" , ErrorCodes.PRODUCT_NOT_FOUND));
 
         Fournisseur fournis = new Fournisseur();
         fournis.setEmail(fournisseurDto.getEmail());
@@ -95,10 +98,10 @@ public class FournisseurServiceImpl implements FournisseurService {
         fournis.setDateCreation(fournisseurDto.getDateCreation());
         fournis.setDateDerniereMod(fournisseurDto.getDateDerniereMod());
 
-        Fournisseur fournisseurSaved = fournis;
-        fournisseurMapper.toDto(fournisseurRepository.save(fournisseurSaved));
-        logService.logAction("la création d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
-        return "Utilisateur créé avec succès";
+        fournisseurMapper.toDto(fournisseurRepository.save(fournis));
+        Log loggeur = logService.logAction("la création d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        logRepository.save(loggeur);
+        return "fournisseur créé avec succès";
     }
 
     @Override
@@ -115,6 +118,8 @@ public class FournisseurServiceImpl implements FournisseurService {
             log.error("l'Id " + id + "est introuvable");
             return;
         }
+        Log loggeur = logService.logAction("Suppression d'un compte fournisseur","Suppression","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        logRepository.save(loggeur);
         fournisseurRepository.deleteById(id);
     }
 
@@ -135,6 +140,50 @@ public class FournisseurServiceImpl implements FournisseurService {
         Pageable p = MethodeUtils.findAllByCriteria(criteria.getClassement(), criteria.getTypeClassement(), criteria.getLimite(), criteria);
         return fournisseurMapper.toDto(
                 fournisseurRepository.findAll(FournisseurSpecification.getSpecification(criteria), p).getContent());
+    }
+
+    @Override
+    public List<FournisseurRapportDto> genererRapports(String nom) {
+        return fournisseurRepository.findAll().stream()
+                .filter(f -> nom == null || f.getNomFour().toLowerCase().contains(nom.toLowerCase()))
+                .map(fournisseur -> {
+                    List<Reception> receptions = receptionRepository.findReceptionsByFournisseurId(fournisseur.getId());
+
+                    List<ProduitRecuDto> produitsRecus = new ArrayList<>();
+                    int totalQuantite = 0;
+                    LocalDateTime derniereReception = null;
+
+                    for (Reception reception : receptions) {
+                        List<ProduitsRecu> produits = produitsRecuRepository.findByReceptionId(reception.getId());
+
+                        for (ProduitsRecu produitRecu : produits) {
+                           Produits produitOpt = produitsRepository.findById(produitRecu.getProduits().getId()).orElseThrow(()-> new EntityNotFoundException("produits introuvables", ErrorCodes.PRODUCT_NOT_FOUND));
+
+
+                            produitsRecus.add(
+                                    ProduitRecuDto.builder()
+                                            .produitsDto(produitsMapper.toDto(produitOpt))
+                                            .quantite(produitRecu.getQuantite())
+                                            .dateRecep(produitRecu.getDateRecep())
+                                            .build()
+                            );
+                            totalQuantite += produitRecu.getQuantite();
+
+                            if (derniereReception == null || produitRecu.getDateRecep().isAfter(derniereReception)) {
+                                derniereReception = produitRecu.getDateRecep();
+                            }
+                        }
+                    }
+
+                    return FournisseurRapportDto.builder()
+                            .nom(fournisseur.getNomFour() + " " + fournisseur.getPrenom())
+                            .email(fournisseur.getEmail())
+                            .ville(fournisseur.getVille())
+                            .totalProduitsRecus(totalQuantite)
+                            .derniereReception(derniereReception)
+                            .produitsRecus(produitsRecus)
+                            .build();
+                }).collect(Collectors.toList());
     }
 
 }
