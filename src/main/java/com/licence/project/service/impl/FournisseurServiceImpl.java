@@ -9,7 +9,6 @@ import com.licence.project.Utils.ServiceUtils;
 import com.licence.project.dto.FournisseurDto;
 import com.licence.project.dto.FournisseurRapportDto;
 import com.licence.project.dto.ProduitRecuDto;
-import com.licence.project.dto.ReceptionDto;
 import com.licence.project.mapper.FournisseurMapper;
 import com.licence.project.mapper.ProduitsMapper;
 import com.licence.project.mapper.UtilisateurMapper;
@@ -109,6 +108,8 @@ public class FournisseurServiceImpl implements FournisseurService {
         if(fournisseurDto.getId()!=null){
             fournisseurMapper.toDto(fournisseurRepository.save(fournisseurMapper.toEntity(fournisseurDto)));
         }
+        Log loggeur = logService.logAction("Mise à jour d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        logRepository.save(loggeur);
         return "mise à jour effectuée";
     }
 
@@ -162,7 +163,7 @@ public class FournisseurServiceImpl implements FournisseurService {
 
                             produitsRecus.add(
                                     ProduitRecuDto.builder()
-                                            .produitsDto(produitsMapper.toDto(produitOpt))
+                                            .produits(produitsMapper.toDto(produitOpt))
                                             .quantite(produitRecu.getQuantite())
                                             .dateRecep(produitRecu.getDateRecep())
                                             .build()

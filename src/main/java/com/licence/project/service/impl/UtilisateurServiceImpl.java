@@ -9,7 +9,9 @@ import com.licence.project.configuration.ApplicationProperties;
 import com.licence.project.dto.*;
 import com.licence.project.mapper.RolesMapper;
 import com.licence.project.mapper.UtilisateurMapper;
+import com.licence.project.models.Log;
 import com.licence.project.models.Utilisateur;
+import com.licence.project.repository.LogRepository;
 import com.licence.project.repository.UtilisateurRepository;
 import com.licence.project.service.LogService;
 import com.licence.project.service.UtilisateurService;
@@ -42,6 +44,7 @@ public class UtilisateurServiceImpl implements UtilisateurService {
     private final ServiceUtils serviceUtils;
     private final LogService logService;
     private final ApplicationProperties applicationProperties;
+    private final LogRepository logRepository;
 
     @Override
     public List<UtilisateurDto> utilisateurList() {
@@ -109,8 +112,8 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         }
         utilisateurDto.setPassword(passwordEncoder.encode(utilisateurDto.getPassword()));
         addImage(utilisateurDto);
-        logService.logAction("Ajout d'un utilisateur","create","table utilisateur", utilisateurMapper.toDto(serviceUtils.currentUser()));
-
+        Log loggeur =  logService.logAction("Ajout d'un utilisateur","create","table utilisateur", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        logRepository.save(loggeur);
         return utilisateurMapper.toDto(utilisateurRepository.save(utilisateurMapper.toEntity(utilisateurDto)));
     }
 

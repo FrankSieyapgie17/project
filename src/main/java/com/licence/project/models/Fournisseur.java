@@ -51,11 +51,4 @@ public class Fournisseur {
     @Column(name = "last_modification")
     private LocalDateTime dateDerniereMod;
 
-
-
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "produits_id")
-//    private Produits produits;
-
-
 }

@@ -12,11 +12,15 @@ public class ReceptionValidator {
         List<String> errors = new ArrayList<>();
         if(receptionDto == null) {
             errors.add("Veuillez donner une petite description");
+            errors.add("Veuillez renseigner le nom du fournisseur");
 
             return errors;
         }
         if(!StringUtils.hasLength(receptionDto.getDescription())){
             errors.add("Veuillez donner une petite description");
+        }
+        if(receptionDto.getFournisseur().getId() == null) {
+            errors.add("Veuillez renseigner le nom du fournisseur");
         }
 
         return errors;

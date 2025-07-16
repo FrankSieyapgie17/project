@@ -33,8 +33,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public AuthentificationResponse authenticationByLoginAndPassword(AuthentificationRequest authentificationRequest) {
-        System.out.println(authentificationRequest.getLogin());
-
         System.out.println("Le login est :==" + authentificationRequest.getLogin());
         UtilisateurDto userDto = utilisateurService.findByLogin(authentificationRequest.getLogin());
 

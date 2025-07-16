@@ -3,6 +3,7 @@ package com.licence.project.dto;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -11,7 +12,6 @@ public class ReceptionDto {
     private String description;
     private LocalDateTime dateReception;
     private Set<ProduitRecuDto> produitRecuDtos;
-
-    private FournisseurDto fournisseurDto;
+    private FournisseurDto fournisseur;
 
 }

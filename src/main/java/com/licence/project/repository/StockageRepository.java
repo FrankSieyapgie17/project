@@ -21,7 +21,10 @@ public interface StockageRepository extends JpaRepository<Stockage, Long>, JpaSp
 
     Optional<Stockage> findByProduits(Produits produits);
 
-    @Query("select s from Stockage s JOIN s.produits p where p.id =: idProd")
+    @Query("select s from Stockage s JOIN s.produits p where p.id = :idProd")
     List<Stockage> findAllParProduitId(@Param("idProd") Long idProd);
+
+    @Query("select s from Stockage s JOIN s.produits p where p.id = :idProd")
+    Stockage findParProduit(@Param("idProd") Long idProd);
 }
 

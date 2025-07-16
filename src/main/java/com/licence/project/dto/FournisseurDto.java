@@ -13,7 +13,6 @@ public class FournisseurDto {
     private String nomFour;
     private String prenom;
     private String email;
-    private Long idProduit;
     private boolean actif = true;
     private int montant;
     private String adresse;

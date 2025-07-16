@@ -19,7 +19,6 @@ public class FournisseurValidator {
             errors.add("Veuiller enregistrer le numero de téléphone de ce fournisseur");
             errors.add("Veuiller enegistrer la ville de ce fournisseur");
             errors.add("Veuiller enregistrer le contact de ce fournisseur");
-         //   errors.add("Veuillez enregistrer le produit que ce founisseur fournit ");
             return errors;
         }
 
@@ -45,9 +44,6 @@ public class FournisseurValidator {
                 errors.add("Veuiller enregistrer le contact de ce fournisseur");
             }
 
-//            if(fournisseurDto.getIdProduit() == null){
-//                errors.add("Veuillez enregistrer le produit que ce founisseur fournit ");
-//            }
         return errors;
     }
 }

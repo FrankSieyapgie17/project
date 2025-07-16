@@ -38,7 +38,6 @@ public class RolesServiceImpl implements RolesServcie {
             log.error("Chaque role requiert un libellé");
             throw new InvalidEntity("Role invlide", ErrorCodes.INVALID_ROLE, errors);
         }
-        System.out.println(rolesDto);
         return rolesMapper.toDto(rolesRepository.save(rolesMapper.toEntity(rolesDto)));
     }
 

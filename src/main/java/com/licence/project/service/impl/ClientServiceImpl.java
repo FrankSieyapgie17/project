@@ -10,10 +10,12 @@ import com.licence.project.dto.ClientDto;
 import com.licence.project.dto.LogDto;
 import com.licence.project.dto.UtilisateurDto;
 import com.licence.project.mapper.ClientMapper;
+import com.licence.project.mapper.LogMapper;
 import com.licence.project.mapper.UtilisateurMapper;
 import com.licence.project.models.Client;
 import com.licence.project.models.Log;
 import com.licence.project.repository.ClientRepository;
+import com.licence.project.repository.LogRepository;
 import com.licence.project.service.ClientService;
 import com.licence.project.service.LogService;
 import com.licence.project.specification.ClientSpecification;
@@ -39,6 +41,7 @@ public class ClientServiceImpl implements ClientService {
     private final LogService logService;
     private final ServiceUtils serviceUtils;
     private final UtilisateurMapper utilisateurMapper;
+    private final LogRepository logRepository;
 
     @Override
     public List<ClientDto> clientList() {
@@ -78,7 +81,8 @@ public class ClientServiceImpl implements ClientService {
         }
 
         clientMapper.toDto(clientRepository.save(clientMapper.toEntity(clientDto)));
-        logService.logAction("Creation du Client : " + clientDto.getNom(), "Enregistrement d'un client", "table Client", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        Log logeur = logService.logAction("Creation du Client : " + clientDto.getNom(), "Enregistrement d'un client", "table Client", utilisateurMapper.toDto(serviceUtils.currentUser()));
+       logRepository.save(logeur);
         return "Utilisateur créé avec succès";
     }
 
@@ -86,7 +90,8 @@ public class ClientServiceImpl implements ClientService {
     public String updateCLient(ClientDto clientDto) {
         if (clientDto.getId() != null) {
             clientMapper.toDto(clientRepository.save(clientMapper.toEntity(clientDto)));
-            logService.logAction("Modification des informations du Client : " + clientDto.getNom(), "Modification d'un client", "table Client", utilisateurMapper.toDto(serviceUtils.currentUser()));
+            Log loggeur = logService.logAction("Modification des informations du Client : " + clientDto.getNom(), "Modification d'un client", "table Client", utilisateurMapper.toDto(serviceUtils.currentUser()));
+            logRepository.save(loggeur);
         }
         return "mise à jour effectuée";
     }

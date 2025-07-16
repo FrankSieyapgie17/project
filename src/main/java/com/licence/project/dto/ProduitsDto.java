@@ -16,6 +16,7 @@ public class ProduitsDto {
     private Integer prixUnitaire;
     private String image;
     private Integer quantite;
+    private int prixAchat;
     private String extension;
     private byte[] byteImage;
     private Integer quantiteSeuil;
