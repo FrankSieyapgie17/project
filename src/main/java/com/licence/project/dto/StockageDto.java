@@ -20,5 +20,6 @@ public class StockageDto {
     private TypeStock typeStock;
     private SourceStock sourceStock;
     private ReceptionDto reception;
+    private VenteDto vente;
     private ProduitsDto produits;
 }

@@ -12,10 +12,7 @@ import com.licence.project.dto.ProduitsDto;
 import com.licence.project.dto.StockageDto;
 import com.licence.project.dto.VenteDto;
 import com.licence.project.mapper.*;
-import com.licence.project.models.Client;
-import com.licence.project.models.LigneVente;
-import com.licence.project.models.Produits;
-import com.licence.project.models.Vente;
+import com.licence.project.models.*;
 import com.licence.project.models.enumeration.SourceStock;
 import com.licence.project.models.enumeration.StatutVente;
 import com.licence.project.models.enumeration.TypeStock;
@@ -104,66 +101,78 @@ public class VenteServiceImpl implements VenteService {
 
             if (venteDto.getId() != null && venteDto.isProduitVendu()) { // il s'agira d'une modif si c'est le cas
                 log.error("Vous ne pouvez pas modifier une vente lorsqu'elle est déjà effectuée");
-                throw new InvalidOperationException("Impossible de modifier une vente lorsq'elle est déjà effectuée ", ErrorCodes.VENTE_NON_MODIFIABLE);
+                throw new InvalidOperationException("Impossible de modifier une vente lorsq'elle est déjà effectuée ",
+                        ErrorCodes.VENTE_NON_MODIFIABLE);
             }
 
-            Client client = clientRepository.findById(venteDto.getClient().getId()).orElseThrow(() -> new EntityNotFoundException("Le client avec l'id " + venteDto.getClient().getId() + "est introuvable dans notres système"));
+            Client client = clientRepository.findById(venteDto.getClient().getId()).orElseThrow(() ->
+                    new EntityNotFoundException("Le client avec l'id " + venteDto.getClient().getId() + "est introuvable dans notres système"));
+
+            Vente saved = venteMapper.toEntity(venteDto);
+            saved.setClient(client);
+            saved = venteRepository.save(saved);
+
 
             List<String> prodErors = new ArrayList<>();
 
-            venteDto.getLigneVentes().forEach(ligneVenteDto -> {
-                Optional<Produits> prod = produitsRepository.findById(ligneVenteDto.getProduitsDto().getId());
+            List<LigneVente> ligneVenteList = new ArrayList<>();
+            Integer newQuantity;
 
-                if (prod.isEmpty()) {
-                    log.error("Aucun article trouvé dans la BD avec cet ID" + ligneVenteDto.getProduitsDto().getId());
-                }
+//            venteDto.getLigneVentes().forEach(ligneVenteDto -> {
+//                Produits prod = produitsRepository.findById(ligneVenteDto.getProduitsDto().getId())
+//                        .orElseThrow(() -> new EntityNotFoundException("Produit non trouvé", ErrorCodes.PRODUCT_NOT_FOUND));
+//
+//
+//                if (prod.isEmpty()) {
+//                    log.error("Aucun article trouvé dans la BD avec cet ID" + ligneVenteDto.getProduitsDto().getId());
+//               }
+//
+//                if (!prodErors.isEmpty()) {
+//                    log.error("Ce Produit n'est pas valide {}", prodErors);
+//                    throw new InvalidEntity("Ce produit n'est pas valide", ErrorCodes.INVALID_VENTE, prodErors);
+//                }
+//            });
 
-                if (!prodErors.isEmpty()) {
-                    log.error("Ce Produit n'est pas valide {}", prodErors);
-                    throw new InvalidEntity("Ce produit n'est pas valide", ErrorCodes.INVALID_VENTE, prodErors);
-                }
-            });
+        for(LigneVenteDto ligneVenteDto: venteDto.getLigneVentes()) {
+            Produits produit = produitsRepository.findById(ligneVenteDto.getProduitsDto().getId())
+                    .orElseThrow(() -> new EntityNotFoundException("Produit non trouvé"));
+            LigneVente ligneVente = ligneVenteMapper.toEntity(ligneVenteDto);
 
-            Vente saved = venteRepository.save(venteMapper.toEntity(venteDto));
-            saved.setClient(client);
+            ligneVente.setVente(saved);
+            ligneVente.setProduits(produit);
 
-            venteDto.getLigneVentes().forEach(ligneVenteDto -> {
+            LigneVente savedLigneVente = ligneVenteRepository.save(ligneVente);
+            ligneVenteList.add(savedLigneVente);
 
-                        LigneVente ligneVente = ligneVenteMapper.toEntity(ligneVenteDto);
-                Produits produit = produitsRepository.findById(ligneVenteDto.getProduitsDto().getId())
-                        .orElseThrow(() -> new EntityNotFoundException("Produit non trouvé"));
+            newQuantity = produit.getQuantite() - ligneVente.getQuantite();
+            produit.setQuantite(newQuantity);
 
-                        ligneVente.setVente(saved);
-                        ligneVente.setProduits(produit);
-                        ligneVente.setQuantite(ligneVenteDto.getQuantite());
-                        ligneVente.setPrixUnitaire(ligneVenteDto.getPrixUnitaire());
-                        ligneVente.setTotal(ligneVenteDto.getTotal());
-                        ligneVenteRepository.save(ligneVente);
+            if (newQuantity < produit.getQuantiteSeuil()) {
+                throw new InvalidOperationException(
+                        "Sortie impossible : le stock tomberait sous le seuil critique",
+                        ErrorCodes.STOCK_EN_DESSOUS_DU_SEUIL
+                );
+            }
 
-                int oldQuantity = produit.getQuantite();
-                int quantiteDemandee = ligneVente.getQuantite();
-                int quantitySaved = oldQuantity - quantiteDemandee;
+            // verication  du stock du produit - modification stockage
 
-                produit.setQuantite(quantitySaved);
+            Stockage stock = stockageRepository.findParProduit(produit.getId());
+            if(stock != null) {
+                stock.setProduits(produit);
 
-                if (quantitySaved < produit.getQuantiteSeuil()) {
-                    throw new InvalidOperationException(
-                            "Sortie impossible : le stock tomberait sous le seuil critique",
-                            ErrorCodes.STOCK_EN_DESSOUS_DU_SEUIL
-                    );
-                }
+                stock.setVente(saved);
+                stock.setTypeStock(TypeStock.ENTREE);
+                stock.setSourceStock(SourceStock.Vente);
+                stock.setQuantite(newQuantity);
+                stock.setLastStockageDate(ligneVente.getProduits().getDateDernierMod());
+                stockageService.addStock(stockageMapper.toDto(stock));
+                stockageRepository.save(stock);
+            }
+        }
 
-                StockageDto stockageDto = new  StockageDto();
-                stockageDto.setProduits(ligneVenteDto.getProduitsDto());
-                stockageDto.setTypeStock(TypeStock.SORTIE);
-                stockageDto.setSourceStock(SourceStock.Vente);
-                stockageDto.setQuantite(quantitySaved);
-                stockageDto.setLastStockageDate(ligneVente.getProduits().getDateDernierMod());
-                stockageService.removStock(stockageDto);
-                stockageRepository.save(stockageMapper.toEntity(stockageDto));
-             });
-
-            venteMapper.toDto(saved);
+            VenteDto savedDto = venteMapper.toDto(saved);
+            savedDto.setLigneVentes(new HashSet<>(ligneVenteMapper.toDto(ligneVenteList)));
+            savedDto.setClient(venteDto.getClient());
             venteDto.setStatut(StatutVente.VENDU);
             logService.logAction("Ventes de produits","Vente","Table Vente", utilisateurService.getCurrentUser());
             return "vente effectué avec succès";

@@ -59,11 +59,13 @@ public class FournisseurServiceImpl implements FournisseurService {
     public FournisseurDto findByEmail(String email) {
         if(!StringUtils.hasLength(email)){
             log.error("Email introuvble");
-            return null;
+            throw new EntityNotFoundException("Aucun fournisseur avec cet email n'existe dans notre système"
+                    , ErrorCodes.FOURNISSEUR_NOT_FOUND);
         }
 
         return fournisseurRepository.findFournisseurByEmail(email).map(fournisseurMapper::toDto)
-                .orElseThrow(()-> new EntityNotFoundException("le fournisseur dont l'email est  " + email + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+                .orElseThrow(()-> new EntityNotFoundException("le fournisseur dont l'email est  " + email +
+                        " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
     }
 
     @Override
@@ -73,7 +75,8 @@ public class FournisseurServiceImpl implements FournisseurService {
             return null;
         }
         return fournisseurRepository.findFournisseurByNomFour(nom).map(fournisseurMapper::toDto).orElseThrow(()->
-                new EntityNotFoundException("le client dont le nom est " + nom + " est introuvable", ErrorCodes.FOURNISSEUR_NOT_FOUND));
+                new EntityNotFoundException("le client dont le nom est " + nom + " est introuvable"
+                        , ErrorCodes.FOURNISSEUR_NOT_FOUND));
     }
 
     @Override
@@ -81,7 +84,8 @@ public class FournisseurServiceImpl implements FournisseurService {
         List<String> errors = FournisseurValidator.validation(fournisseurDto);
         if(!errors.isEmpty()){
             log.error("Invalid fournisseur {}", fournisseurDto);
-            throw new InvalidEntity("Les informations de ce fournisseur ne sont pas valides", ErrorCodes.INVALID_FOURNISSEUR, errors);
+            throw new InvalidEntity("Les informations de ce fournisseur ne sont pas valides",
+                    ErrorCodes.INVALID_FOURNISSEUR, errors);
         }
 
         Fournisseur fournis = new Fournisseur();
@@ -100,7 +104,7 @@ public class FournisseurServiceImpl implements FournisseurService {
         fournisseurMapper.toDto(fournisseurRepository.save(fournis));
         Log loggeur = logService.logAction("la création d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
         logRepository.save(loggeur);
-        return "fournisseur créé avec succès";
+        return "Fournisseur créé avec succès";
     }
 
     @Override
@@ -108,7 +112,8 @@ public class FournisseurServiceImpl implements FournisseurService {
         if(fournisseurDto.getId()!=null){
             fournisseurMapper.toDto(fournisseurRepository.save(fournisseurMapper.toEntity(fournisseurDto)));
         }
-        Log loggeur = logService.logAction("Mise à jour d'un compte fournisseur","Creation d'un compte fournisseur","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        Log loggeur = logService.logAction("Mise à jour d'un compte fournisseur","Creation d'un compte fournisseur",
+                "Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
         logRepository.save(loggeur);
         return "mise à jour effectuée";
     }
@@ -119,7 +124,8 @@ public class FournisseurServiceImpl implements FournisseurService {
             log.error("l'Id " + id + "est introuvable");
             return;
         }
-        Log loggeur = logService.logAction("Suppression d'un compte fournisseur","Suppression","Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
+        Log loggeur = logService.logAction("Suppression d'un compte fournisseur","Suppression",
+                "Table Fournisseur", utilisateurMapper.toDto(serviceUtils.currentUser()));
         logRepository.save(loggeur);
         fournisseurRepository.deleteById(id);
     }

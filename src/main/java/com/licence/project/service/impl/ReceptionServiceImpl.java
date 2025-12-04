@@ -75,11 +75,8 @@ public class ReceptionServiceImpl implements ReceptionService {
         }
 
 
-
         Fournisseur fournisseur = fournisseurRepository.findById(receptionDto.getFournisseur().getId())
                 .orElseThrow(() -> new EntityNotFoundException("Fournisseur non trouvé !", ErrorCodes.FOURNISSEUR_NOT_FOUND));
-
-
 
 
         Reception savedReception = receptionMapper.toEntity(receptionDto);
@@ -89,9 +86,7 @@ public class ReceptionServiceImpl implements ReceptionService {
         savedReception = receptionRepository.save(savedReception);
 
 
-
         List<ProduitsRecu> produitRecuList = new ArrayList<>();
-
 
         ProduitsRecu produitRecu;
         Integer newProductQuantity;
@@ -115,7 +110,6 @@ public class ReceptionServiceImpl implements ReceptionService {
             newProductQuantity = produit.getQuantite() + produitRecu.getQuantite();
 
             produit.setQuantite(newProductQuantity);
-
 
 
             // verication  du stock du produit - modification stockage

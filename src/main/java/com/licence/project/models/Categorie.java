@@ -40,5 +40,4 @@ public class Categorie {
 
     @Column(name = "agent")
     private String agent;
-
 }

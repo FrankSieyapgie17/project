@@ -19,7 +19,7 @@ public interface CategorieApi {
     List<CategorieDto> findAllCategorie();
 
     @PostMapping(path = APP_ROOT + "/categorie/createCategorie", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_SECRETAIRE')")
+   // @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_SECRETAIRE')")
     CategorieDto createCategorie(@RequestBody CategorieDto categorieDto);
 
     //@PreAuthorize("hasAnyRole('ADMIN', 'SECRETAIRE')")

@@ -22,6 +22,7 @@ public class Reception {
 
     @Column(name = "receptionId")
     private Long id;
+
     @Column(name = "description")
     private String description;
 

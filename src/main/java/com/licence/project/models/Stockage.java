@@ -40,6 +40,10 @@ public class Stockage {
     @JoinColumn(name = "reception_id")
     private Reception reception;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vente_id")
+    private Vente vente;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "produits_id")
     private Produits produits;
